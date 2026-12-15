@@ -33,7 +33,8 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tv-clean-release.keystore"
           test -s "$RUNNER_TEMP/tv-clean-release.keystore"
 
-      - name: Build the launcher and update its pin
+      - name: Build the TV apps and update their pins
+        # launcher AND curtain (RFC-CURTAIN-1: one signer for both), pins regenerated from the builds
         env:
           # runner.temp is a real context here; env.HOME is NOT set in a step's env: block
           # (it is empty there), which made the launcher fall back to debug signing.

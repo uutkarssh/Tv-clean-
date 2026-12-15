@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 APK = 'android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk'
+CURTAIN_MARKER = 'object PinnedCurtain'
 
 
 def find_tool(name):
@@ -55,8 +56,7 @@ t = open(p, encoding='utf-8').read()
 
 # Patch ONLY PinnedLauncher: PinnedCurtain (later in the same file) pins upstream's own
 # curtain APK and must never be touched here. Its constants would otherwise match too.
-CURTAIN = 'object PinnedCurtain'
-i = t.index(CURTAIN)
+i = t.index(CURTAIN_MARKER)
 head, tail = t[:i], t[i:]
 
 
@@ -72,7 +72,17 @@ if vc is not None:
 head = repl(head, r'const val SIZE = [\d_]+L', 'const val SIZE = %dL' % size)
 head = repl(head, r'const val SHA256 = "[0-9a-f]{64}"', 'const val SHA256 = "%s"' % sha)
 head = repl(head, r'const val SIGNER_SHA256 = "[0-9a-f]{64}"', 'const val SIGNER_SHA256 = "%s"' % cert)
+
+# PinnedCurtain (in `tail`): same one key as the launcher (RFC-CURTAIN-1: both TV apps are
+# signed with it), size and sha256 from the freshly built curtain asset.
+CURTAIN_APK = 'android/platform/src/main/assets/bundled/cleanyourtv-curtain.apk'
+cdata = open(CURTAIN_APK, 'rb').read()
+csha = hashlib.sha256(cdata).hexdigest()
+tail = repl(tail, r'const val SIZE = [\d_]+L', 'const val SIZE = %dL' % len(cdata))
+tail = repl(tail, r'const val SHA256 = "[0-9a-f]{64}"', 'const val SHA256 = "%s"' % csha)
+tail = repl(tail, r'const val SIGNER_SHA256 = "[0-9a-f]{64}"', 'const val SIGNER_SHA256 = "%s"' % cert)
 open(p, 'w', encoding='utf-8').write(head + tail)
+print('PinnedCurtain: size=%d sha256=%s (signer: the launcher key, one signer for both TV apps)' % (len(cdata), csha))
 print('Pins.kt: versionCode=%s versionName=%s size=%d' % (vc, vn, size))
 print('        sha256=%s' % sha)
 print('        signer=%s' % cert)

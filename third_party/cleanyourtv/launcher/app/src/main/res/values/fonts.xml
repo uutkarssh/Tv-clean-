@@ -8,6 +8,6 @@
     <string name="font_extralight" translatable="false">@font/intertight_extralight</string>
     <string name="font_medium" translatable="false">@font/intertight_medium</string>
     <string name="font_bold" translatable="false">@font/intertight_bold</string>
-    <string name="font_mono" translatable="false">@font/jetbrainsmono</string>
-    <string name="font_mono_medium" translatable="false">@font/jetbrainsmono_medium</string>
+    <string name="font_mono" translatable="false">@font/jbmono</string>
+    <string name="font_mono_medium" translatable="false">@font/jbmono_medium</string>
 </resources>

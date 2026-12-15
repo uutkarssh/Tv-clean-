@@ -60,8 +60,12 @@ public class TileFitTest {
         int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(w), false, D);
         int needed = itemH * 4 + Math.round((AppAdapter.TOP_ROOM_DP + AppAdapter.COMPACT_BOTTOM_ROOM_DP) * D);
         assertTrue(needed + " > " + GRID_H, needed <= GRID_H + 2);
-        // With the compact spacing the width limit decides, not the height: no extra whitespace between tiles.
-        assertEquals(AppAdapter.tileWidthPx(INNER, 6, D), w);
+        // With the 1.05 focus scale (this fork) the six-column tile is wider than the height of four
+        // compact rows allows, so the height decides: never wider than the width-only size, and
+        // never below the floor, with no extra whitespace to speak of either way.
+        assertTrue(w + " wider than the width allows", w <= AppAdapter.tileWidthPx(INNER, 6, D));
+        assertTrue(w + " below the floor",
+                w >= Math.round(AppAdapter.tileWidthPx(INNER, 6, D) * AppAdapter.MIN_HEIGHT_FIT));
     }
 
     @Test

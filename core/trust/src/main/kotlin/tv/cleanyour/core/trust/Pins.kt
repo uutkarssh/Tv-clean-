@@ -30,12 +30,12 @@ object PinnedLauncher {
     const val ASSET_NAME = "cleanyourtv-launcher.apk"
     const val UPSTREAM_COMMIT = "d7b0d4a5284d3934a1fce192bd4e2f43aa1fbf97"
     const val PACKAGE = "com.uutkarssh.tvhome"
-    const val VERSION_CODE = 12L
-    const val VERSION_NAME = "3.3"
-    const val SIZE = 594_073L
-    const val SHA256 = "38458c96b8a2b24ee12c3b877aaf1a76775bff1f8833056bd3672f449bcb0b3a"
-    // SHA-256 of the signing certificate (DER), "O=cleanyourtv, CN=Clean Your TV launcher", v2 and v3.
-    const val SIGNER_SHA256 = "576418154bec6505bfc709ccaa6ae85b6e09d98eb89f4a25147ca1b4b0505132"
+    const val VERSION_CODE = 13L
+    const val VERSION_NAME = "3.3.1"
+    const val SIZE = 931961L
+    const val SHA256 = "72ba7883e0c0498f706ab429d9ec52ff2f2354d5d976e861c7f3c012826ef8ff"
+    // SHA-256 of the signing certificate (DER): this fork's release key ("CN=Tv-clean release, O=uutkarssh"), v2 and v3.
+    const val SIGNER_SHA256 = "4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e"
 }
 
 // The TV curtain bundled in the phone app (RFC-CURTAIN-1): module :tv:curtain of this repo, built
@@ -49,9 +49,10 @@ object PinnedCurtain {
     const val RECEIVER = ".CueReceiver"
     const val VERSION_CODE = 1L
     const val VERSION_NAME = "0.1"
-    const val SIZE = 65_955L
+    const val SIZE = 65955L
     const val SHA256 = "eb21e112c97121a3ed7f4db1c7fbf2169bc172a14bb3f8ca781079de4651662e"
-    const val SIGNER_SHA256 = PinnedLauncher.SIGNER_SHA256
+    // Upstream's launcher key: the bundled curtain is upstream's own build (this fork does not rebuild it).
+    const val SIGNER_SHA256 = "576418154bec6505bfc709ccaa6ae85b6e09d98eb89f4a25147ca1b4b0505132"
 }
 
 // LauncherPin over the BlobStore's bundled asset. bundled() refuses an asset whose bytes are not the

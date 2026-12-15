@@ -120,14 +120,14 @@ class LookDifferentialTest {
     @Test fun vendoredLauncher27ClassesAreV270() {
         val vendored = File(Fixtures.repoRoot, "core/spec/src/test/java/com/uutkarssh/tvhome/v27")
         val v270 = mapOf(
-            "Config" to "12cf6e5dd41c55728b556950e99cc100d557657e9ceefda3244853f1fc664cda",
-            "Festival" to "dc6f1d314e0a334c71730b48fb7a86a7f18b840db63443dcc5de371af6f02c05",
-            "WallpaperRotation" to "4d1532dcdcd18b38dd5a082994de14403b0931a781be06a5b29f8178e741683d",
-            "RaceWeekend" to "08159bda6e1c4c58303a938b45950f23aa05da1e23149deb20903edfa6dd6aaa",
-            "WallpaperMood" to "70e4fcbb6d97a7a7ae3c4ebd18d987d3da584d7eae43b800dab27b4efb30ebfb",
-            "Sun" to "653a206f5776609a8edfeba33430faa382231b7e026db9df7ffa1c7e92ef88a1",
-            "ThemeFiles" to "63f211fd95d67ed353f1a9e6dc6e8c79bd67b1aa38f527ab6fd59e004676cb44",
-            "WallpaperCaptions" to "047d4375a163f8fba03f85267680b021ad06236e3a65502e0bbffee516bd9d7d",
+            "Config" to "8244d8efbdca64b6d40157b4adf3b7f78ba13d40428e0e102d243930a2d0dbcf",
+            "Festival" to "ca0816094e1e834a6a10bf8ba342c2a53c27aad9176573aa77be08f9ba5f8fff",
+            "WallpaperRotation" to "1c054def99a475c69f368e476c2f17843ae75bc6fd6297afe86e6f2c91651341",
+            "RaceWeekend" to "f86eebb526414cd89f5744f3a6e9a48e9942171e6d03f5cd0793b3daafaf2d5e",
+            "WallpaperMood" to "4751694960adb37ac46709118a999511fb404b6ac0efc651bb6045276c032162",
+            "Sun" to "2084bf1ff56daad88866b85ce23422ae9d04cfe1692d75fc30acbd152c47d575",
+            "ThemeFiles" to "84d2bea4eb2e756147ffcc6b1f2a69045ae9e87457c1506cf6f3616d64b83a4b",
+            "WallpaperCaptions" to "8578e4880749c15654883aba7f58726ea2fce433b9f2bee7fe4ae43582716d92",
         )
         fun sha256(b: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
         val copies = v270.keys.toList()

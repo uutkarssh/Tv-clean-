@@ -1,0 +1,79 @@
+name: Build APK
+
+# The fork's one pipeline (no computer needed): build the launcher, pin it into the app,
+# run the tests and lint (the build fails when a test fails), build and sign the full
+# release APK, and on a tag publish the release with its SHA-256.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # the tag build publishes the release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Decode the release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.CYT_RELEASE_KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$HOME/tv-clean-release.keystore"
+          test -s "$HOME/tv-clean-release.keystore"
+
+      - name: Build the launcher and update its pin
+        env:
+          TVCLEAN_KEYSTORE_FILE: ${{ format('{0}/tv-clean-release.keystore', env.HOME) }}
+          TVCLEAN_KEYSTORE_PASSWORD: ${{ secrets.CYT_RELEASE_KEYSTORE_PASSWORD }}
+          TVCLEAN_KEY_ALIAS: ${{ secrets.CYT_RELEASE_KEY_ALIAS }}
+          TVCLEAN_KEY_PASSWORD: ${{ secrets.CYT_RELEASE_KEY_PASSWORD }}
+        run: bash scripts/rebuild-launcher-pin.sh
+
+      - name: Unit tests and lint (a failed test fails the build)
+        run: ./gradlew check -x :e2e:emulatorTest -x verifyRoborazziDebug -x recordRoborazziDebug
+
+      - name: Build the full release APK
+        run: ./gradlew :app:assembleFullRelease
+
+      - name: Sign the release APK
+        env:
+          KEYSTORE_B64: ${{ secrets.CYT_RELEASE_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.CYT_RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CYT_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.CYT_RELEASE_KEY_PASSWORD }}
+        run: bash scripts/sign-release.sh
+
+      - name: The APK's SHA-256
+        id: sha
+        run: |
+          APK=$(ls app/build/outputs/apk/full/release/*.apk | grep -v unsigned | head -1)
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum "$APK" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: ${{ steps.sha.outputs.path }}
+
+      - name: Publish the release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp docs/release/RELEASE-NOTES.md /tmp/notes.md
+          printf '\n**SHA-256:** `%s`\n' "${{ steps.sha.outputs.sha }}" >> /tmp/notes.md
+          gh release create "${GITHUB_REF#refs/tags/}" "${{ steps.sha.outputs.path }}" \
+            --title "Tv-clean ${GITHUB_REF#refs/tags/}" --notes-file /tmp/notes.md

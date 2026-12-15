@@ -26,9 +26,26 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Sideloaded over ADB, never published: sign with the debug key so it installs over a debug build.
-            signingConfig signingConfigs.debug
         }
+    }
+
+    // The fork's release signing: the keystore comes from the environment (CI secrets, or
+    // download/keystore locally) and is never committed; a local build without it falls back to
+    // the debug key, as upstream's did.
+    def releaseKeystore = System.getenv('TVCLEAN_KEYSTORE_FILE')
+    if (releaseKeystore != null && new File(releaseKeystore).exists()) {
+        signingConfigs {
+            tvClean {
+                storeFile new File(releaseKeystore)
+                storePassword System.getenv('TVCLEAN_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TVCLEAN_KEY_ALIAS') ?: 'tvclean'
+                keyPassword System.getenv('TVCLEAN_KEY_PASSWORD') ?: System.getenv('TVCLEAN_KEYSTORE_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.tvClean
+    } else {
+        // Sideloaded over ADB, never published: sign with the debug key so it installs over a debug build.
+        buildTypes.release.signingConfig = signingConfigs.debug
     }
 
     packagingOptions {

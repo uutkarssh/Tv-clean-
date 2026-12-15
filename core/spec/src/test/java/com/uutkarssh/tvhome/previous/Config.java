@@ -1,7 +1,3 @@
-// Vendored for the W4 differential test: upstream github.com/Gathin23/cleanyourtv at main 1bbf0c9,
-// launcher/app/src/main/java/com/gathin/tvhome/Config.java, MIT licence: the launcher 2.0 the app
-// bundled before v2.4.0, kept as the model of a TV still on it. Unchanged below this header except
-// the package line (com.uutkarssh.tvhome upstream).
 package com.uutkarssh.tvhome.previous;
 
 import android.content.Context;
@@ -24,7 +20,7 @@ import java.util.List;
 /**
  * The launcher's settings: the values in res/values/config.xml, with an optional overlay read from
  * {@code config.json} in the app's external files directory
- * ({@code /sdcard/Android/data/com.uutkarssh.tvhome/files/}). Every key in the JSON is optional and an
+ * ({@code /sdcard/Android/data/com.gathin.tvhome/files/}). Every key in the JSON is optional and an
  * unknown or badly typed key is ignored, so a theme can change the dock and the look without a rebuild:
  * {@code tools/theme.sh themes/<name>} pushes a theme folder there and restarts Home.
  *

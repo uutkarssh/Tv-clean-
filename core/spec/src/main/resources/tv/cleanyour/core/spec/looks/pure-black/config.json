@@ -1,17 +1,24 @@
 {
   "background_color": "#000000",
   "wallpaper": false,
-  "dock_band": false,
+  "wallpaper_dim": 0,
+  "wallpaper_rotation_minutes": 0,
+  "sky_intensity": 0,
+  "cinematic_home": false,
   "ambient_glow": false,
   "app_glow": false,
-  "sky_intensity": 0,
+  "dock_band": false,
+  "dock_opacity": 100,
+  "dock_title": false,
+  "dock_row": true,
+  "columns": 4,
+  "rows_below_dock": 0,
+  "animations": true,
+  "advanced_effects": false,
+  "reduced_motion": true,
   "show_greeting": true,
-  "clock_format": 24,
-  "dock_apps": [
-    "com.netflix.ninja",
-    "com.amazon.amazonvideo.livingroom",
-    "com.google.android.youtube.tv",
-    "com.mitv.tvinput"
-  ],
-  "columns": 4
+  "header_white": true,
+  "glass_style": "rim",
+  "dock_glass": false,
+  "clock_format": "24"
 }

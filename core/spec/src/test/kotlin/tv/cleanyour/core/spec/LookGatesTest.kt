@@ -22,11 +22,11 @@ class LookGatesTest {
             assertEquals(reads, LookGates.reads27(vc), "versionCode $vc")
         }
         assertEquals(8L, LookGates.FIRST_27_VERSION_CODE)
-        // The submodule's launcher (3.3, versionCode 12 at d7b0d4a5) still reads the 2.7 keys. The bundled
+        // The submodule's launcher (this fork: 3.3.1, versionCode 13) still reads the 2.7 keys. The bundled
         // APK's own versionCode is pinned in core/trust (Pins.kt, LauncherPinTest).
         val gradle = File(Fixtures.upstreamDir, "launcher/app/build.gradle").readText()
         val vc = Regex("versionCode\\s+(\\d+)\\b").find(gradle)!!.groupValues[1].toLong()
-        assertEquals(12L, vc)
+        assertEquals(13L, vc)
         assertEquals(true, LookGates.reads27(vc))
         assertEquals(true, LookGates.reads30(vc))
     }

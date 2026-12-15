@@ -146,7 +146,7 @@ class BundledThemeSource : ThemeSource, PictureSource {
             Entry("mono-lime", "Mono Lime", "Charcoal and electric lime: the default, calm and flat with thin lines.", LOOKS),
             Entry("pure-black", "Pure Black", "The clock and your apps only, on true black.", LOOKS),
             Entry("paper", "Paper", "Light off-white with black text, for bright rooms.", LOOKS),
-            Entry("diwali", "Diwali Gold", "Warm gold lights on deep charcoal.", LOOKS),
+            Entry("diwali-lights", "Diwali lights", "Warm gold lights on deep charcoal.", LOOKS),
             Entry("cricket-night", "Cricket Night", "A dark green stadium at night, one lime floodlight.", LOOKS),
             Entry("monsoon", "Monsoon", "Deep blue rain, quiet and cool.", LOOKS),
             Entry("cinema", "Cinema", "Velvet curtains around a dark stage, and the focused app's name in large type.", LOOKS),

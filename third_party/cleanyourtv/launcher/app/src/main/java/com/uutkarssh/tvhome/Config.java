@@ -583,7 +583,7 @@ final class Config {
         boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
         // The provider's own copy decides when it is there (a provider write can never fail on the
         // folder it writes in), else the external one with its pre-mount copy logic (readOverlay).
-        File ownConfig = themeFile(ctx, FILE_NAME);
+        File ownConfig = new File(themeDir(ctx), FILE_NAME);
         boolean own = ownConfig.isFile();
         JSONObject json = own ? read(ownConfig) : readOverlay(ctx, file, mounted);
         if (json != null) {
@@ -702,7 +702,7 @@ final class Config {
         // current theme without clearing choices from an older launcher version.
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
-        if (mounted || own) syncThemeChoices(choices, own ? ownConfig : file, themeFile(ctx, THEME_REVISION_NAME));
+        if (mounted || own) syncThemeChoices(choices, themeFile(ctx, THEME_REVISION_NAME), own ? ownConfig : file);
         int chosenColumns = choices.getInt("columns", columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);

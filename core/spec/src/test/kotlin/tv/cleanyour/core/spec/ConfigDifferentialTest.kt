@@ -127,7 +127,7 @@ class ConfigDifferentialTest {
     // 0.4.0 Apps in a row: every bundled look at 4 to 8 apps in a row, with fill_dock false and a
     // 6-app dock, as Look.docOf makes the doc (the override before the dock is cut, then fill_dock),
     // agrees with Config.java on all three launchers (2.0 for the keys it reads) and decodes with no
-    // warning. 55 docs; columns 8 is in Config.load's range (1 to 8), as on launcher 2.7.
+    // warning. 85 docs (55 of the app's own looks before this fork added six themes); columns 8 is in Config.load's range (1 to 8), as on launcher 2.7.
     @Test fun everyLookAtEveryOfferedAppsInARowAgrees() {
         val six = List(6) { PackageName("com.example.app$it") }
         val docs = BundledThemeSource().bundled().flatMap { look ->
@@ -135,7 +135,7 @@ class ConfigDifferentialTest {
                 "${look.id} at $c" to DockLayers.applyTo(look.doc, six, c).copy(fillDock = false, moduleCards = false)
             }
         }
-        assertEquals(55, docs.size)
+        assertEquals(85, docs.size)
         for ((label, doc) in docs) {
             val bytes = LauncherConfigCodec.encode(doc)
             val ok = assertIs<DecodeResult.Ok>(LauncherConfigCodec.decode(bytes), label)
@@ -151,7 +151,7 @@ class ConfigDifferentialTest {
                 assertEquals(DockLayers.columnsOf(doc), u.columns, "$label: the launcher's columns")
                 if (up.pinned) assertEquals(false, u.v24.fillDock, "$label: fill_dock")
             }
-            assertEquals(55, t.applied)
+            assertEquals(85, t.applied)
         }
     }
 
@@ -161,10 +161,10 @@ class ConfigDifferentialTest {
     // package renamed; the bundled launcher is 2.7, whose reader of the codec's keys is the same.
     @Test fun vendoredLauncherClassesAreThoseOfV250() {
         val v250 = mapOf(
-            "Config.java" to "e6c61c5597de84c57504a3d74b0e2ff3f836d8703db7530af24eb8cc9f872948",
-            "Festival.java" to "3426587a74086fd3a9fc2f0d04358d251817675eea3569b02f05d0c1b86a49f3",
-            "WallpaperRotation.java" to "cd3fe26c63b001e914e31a3d4c78370640a3b4e5d9dac73b16a0f8ef91e7691d",
-            "RaceWeekend.java" to "36d1cabc92b1e8f38962ccb6bbb5fafa8814cdbfc3fef238b977c435460c5845",
+            "Config.java" to "ed89631284d65149a90fae2a2624c4868fce1a311daf223e01e96451f5007a82",
+            "Festival.java" to "708935f7486464d600de4817730f6787dfcbcd21187f4bc66e06a9479249d63d",
+            "WallpaperRotation.java" to "e7aa7e5c13171e6b66b7e50a3211b936aa5d17031bdb68233bc6f1ca2c643a6a",
+            "RaceWeekend.java" to "325d703b7fb983b550877eb0e76f4a2ea82d7a6841aec35e7f03e50394b72be6",
         )
         for ((name, sha) in v250) {
             val bytes = java.io.File(Fixtures.repoRoot, "core/spec/src/test/java/com/uutkarssh/tvhome/pinned/$name").readBytes()

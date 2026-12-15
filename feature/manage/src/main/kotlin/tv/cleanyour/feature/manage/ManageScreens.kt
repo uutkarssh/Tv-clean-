@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -298,19 +299,21 @@ internal fun ColumnScope.OpenWriteContent(
         // This fork (phase 2, the look bug): the card names the exact step the run stopped at and
         // the TV's own answer, and "Copy error" puts the report's line on the clipboard, so the
         // cause can be read off the TV without sending a report first.
-        if (!open.busy && open.failedStep != null) {
+        val failedStep = open.failedStep
+        val failedAnswer = open.failedAnswer
+        if (!open.busy && failedStep != null) {
             val context = LocalContext.current
             var copied by rememberSaveable(open.planId.value) { mutableStateOf(false) }
-            Text(msg(R.string.openwrite_stopped_at, "step" to open.failedStep),
+            Text(msg(R.string.openwrite_stopped_at, "step" to failedStep),
                 Modifier.padding(top = 12.dp), color = CytTheme.colors.textPrimary, style = CytTheme.type.bodyMedium)
-            open.failedAnswer?.let { answer ->
+            failedAnswer?.let { answer ->
                 Text(msg(R.string.openwrite_tv_answer, "answer" to answer), Modifier.padding(top = 4.dp),
                     color = CytTheme.colors.textTertiary, style = CytTheme.type.bodyMedium)
             }
             TertiaryButton(stringResource(if (copied) R.string.openwrite_error_copied else R.string.openwrite_copy_error),
                 onClick = {
                     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
-                        ClipData.newPlainText(lookTitle, open.copyError ?: open.failedAnswer ?: open.failedStep))
+                        ClipData.newPlainText(lookTitle, open.copyError ?: failedAnswer ?: failedStep))
                     copied = true
                 }, Modifier.padding(top = 8.dp))
         }

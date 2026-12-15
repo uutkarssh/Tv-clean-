@@ -1,0 +1,11 @@
+# wallpaper.jpg the same way
+op: PushAsset src=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc:1234:blobs/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc dest=/sdcard/Android/data/com.uutkarssh.tvhome/files/wallpaper.jpg sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc route=THEME_PROVIDER
+privilege: COMMUNITY
+timeout_ms: 600000
+stdout_cap: 65536
+line: rm -f /sdcard/Android/data/com.uutkarssh.tvhome/files/wallpaper.jpg 2>/dev/null; o=$(content write --uri content://com.uutkarssh.tvhome.theme/wallpaper.jpg < /data/local/tmp/cleanyourtv/theme-wallpaper.jpg 2>&1) && [ -z "$o" ] || o=$(content write --uri content://com.uutkarssh.tvhome.theme/wallpaper.jpg < /data/local/tmp/cleanyourtv/theme-wallpaper.jpg 2>&1) && [ -z "$o" ] || { mkdir -p /sdcard/Android/data/com.uutkarssh.tvhome/files 2>/dev/null; c=$(cp /data/local/tmp/cleanyourtv/theme-wallpaper.jpg /sdcard/Android/data/com.uutkarssh.tvhome/files/wallpaper.jpg 2>&1) && [ -z "$c" ]; }; r=$?; [ $r -eq 0 ] || echo "provider: ${o:-no exception named}; copy: ${c:-no answer}" >&2; rm -f /data/local/tmp/cleanyourtv/theme-wallpaper.jpg; exit $r
+transfer: sync:/data/local/tmp/cleanyourtv/theme-wallpaper.jpg cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+verify: Read kind=LAUNCHER_FILE_SHA256 path=/sdcard/Android/data/com.uutkarssh.tvhome/files/wallpaper.jpg
+verify_line: content read --uri content://com.uutkarssh.tvhome.theme/wallpaper.jpg | sha256sum
+prior: present=true
+inverse: none

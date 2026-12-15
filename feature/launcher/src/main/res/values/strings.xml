@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Clean Your TV, :feature:launcher. English source strings.
+  Every string that takes an argument is ICU MessageFormat with NAMED arguments in braces,
+  formatted by the app's message helper (android.icu.text.MessageFormat). No printf placeholders,
+  no Android plurals elements. Counts go through the plural selector.
+  Screens: M2 Home screen, the theme picker, the dock sheet (S3b, own copy in this module).
+-->
+<resources>
+
+    <!-- Shared button words -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Credential prompt (D17), raised by "Send mine again" and "Use the TV's own home screen" -->
+    <string name="gate_title">Confirm it\'s you</string>
+    <string name="gate_subtitle">Before we change anything on {tv}</string>
+    <string name="gate_negative">Cancel</string>
+    <string name="gate_failed">We couldn\'t confirm it\'s you, so nothing was changed.</string>
+
+    <!-- M2 Home screen -->
+    <string name="home_title">Home screen</string>
+    <string name="home_row_dock">Dock</string>
+    <!-- The Dock row's subtitle when rows sit under the dock: the dock's apps, then how many more -->
+    <string name="home_row_dock_rows">{names}, plus {count, plural, one {# app} other {# apps}} below</string>
+    <string name="home_row_look">Look</string>
+    <string name="home_tcl_remote_keys">On TCL Google TV, the remote\'s Settings (gear), Netflix and YouTube buttons don\'t work with the new home screen. To get them back, choose Use the TV\'s own home screen.</string>
+    <!-- Issue #3059: a Google TV of another brand than TCL, whose remote's Settings button may stop working -->
+    <string name="home_google_tv_settings_key">On Google TV, the remote\'s Settings (gear) button opens Google TV\'s own settings panel, which on many TVs also has the picture and sound settings for the input you\'re watching. With the new home screen it may stop working. To get it back, choose Use the TV\'s own home screen.</string>
+    <string name="home_row_stock">Use the TV\'s own home screen</string>
+    <string name="home_row_stock_note">Brings back the TV\'s own home screen. Ours stays installed, so you can switch again.</string>
+    <string name="home_drift_banner">The home screen settings on the TV changed since you set them.</string>
+    <string name="home_drift_restore">Send mine again</string>
+    <string name="home_applying">Updating the home screen on the TV...</string>
+    <string name="home_snackbar_done">Done.</string>
+
+    <!-- 0.3.3 D2 (issue #3): the new home screen isn't on this TV, so there is no dock or look to change.
+         The lead, then why (the reason Setup recorded), then what can change it, when something can. -->
+    <string name="home_not_on_tv_lead">{tv} keeps its own home screen. The dock and the look belong to the new home screen, and it isn\'t on this TV.</string>
+    <string name="home_not_on_tv_refuses">{brand} only allows its own home screen, so Setup didn\'t add ours. The clean-up works without it.</string>
+    <string name="home_not_on_tv_old_android">The new home screen needs Android 8 or newer, so Setup didn\'t add it. The clean-up works without it.</string>
+    <string name="home_not_on_tv_unknown_home">We don\'t know this TV\'s own home screen well enough to switch it safely, so Setup left it alone.</string>
+    <string name="home_not_on_tv_wizard_wifi">This TV\'s Wi-Fi was saved by its setup wizard. The new home screen needs the wizard off, which would forget the Wi-Fi, and with the wizard left on the TV can crash. So Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_wizard_wifi_unlisted">This TV\'s Wi-Fi was saved by its setup wizard, and we don\'t know this TV well enough yet to switch the wizard off safely. With the wizard left on, a new home screen can crash the TV, so Setup left it alone.</string>
+    <string name="home_not_on_tv_wizard_wifi_unknown">We couldn\'t check who saved this TV\'s Wi-Fi. The new home screen needs the setup wizard off, which could forget the Wi-Fi, so Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_casting">On this Google device the new home screen needs the setup wizard off, and then casting from phones stops working after every restart. So Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_boot_loop">On this TV family the setup wizard comes back at every restart, and with the TV\'s own home screen off the TV can fail to start. So Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_remote_buttons">On this TV the remote\'s app buttons only work through its own home screen, so Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_wizard_stays_on">We don\'t know this TV well enough to switch its setup wizard off, and with the wizard left on and the TV\'s own home screen off, the TV can crash. So Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_home_changed">Home goes to a home screen app you installed, and the TV\'s own home screen isn\'t one this app can find on the TV, so Setup left the home screen as it is and didn\'t add ours. The clean-up works without it.</string>
+    <string name="home_not_on_tv_home_changed_off">Home goes to a home screen app you installed, and the TV\'s own home screen is switched off, not by this app. So Setup left the home screen as it is and didn\'t add ours. The clean-up works without it.</string>
+    <string name="home_not_on_tv_home_changed_ours">This TV already has the Clean Your TV home screen, put on another way (for example with the computer tool), under another key. Setup left it as it is and didn\'t add its own copy. The clean-up works without it.</string>
+    <!-- beta3: the home screen was left alone by Setup with an earlier version of the app or another list -->
+    <string name="home_not_on_tv_earlier">Setup left the home screen alone when it last ran, but this app has changed since and may now add the new home screen.</string>
+    <string name="home_not_on_tv_other_home">Another home screen app is set up on this TV, so Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_next_other_home">To use the new one, remove that app, then run Setup again. Or tell us with Report a problem.</string>
+    <!-- beta4: a system service also answers Home (issue #825) -->
+    <string name="home_not_on_tv_vendor_home">On this TV a system service also answers the Home button. One TV like that failed to start after its home screen was switched, so Setup left the home screen alone.</string>
+    <!-- beta4: PatchWall stays on while Mi TV+ or its web content is off, not by this app (issue #945) -->
+    <string name="home_not_on_tv_patchwall_feeds">PatchWall is on while Mi TV+ or its web content is off. One TV like that failed to start after its home screen was switched, so Setup left the home screen alone.</string>
+    <string name="home_not_on_tv_next_patchwall_feeds">To use the new one, run Setup again and switch PatchWall off in Customise.</string>
+    <string name="home_not_on_tv_none">The new home screen isn\'t installed on this TV right now.</string>
+    <string name="home_not_on_tv_next_wifi">To change this, forget every Wi-Fi network saved on the TV, then join yours again. A cable alone doesn\'t change it. Then run Setup again.</string>
+    <string name="home_not_on_tv_next_check">Running Setup again checks once more.</string>
+    <string name="home_not_on_tv_next_home_changed">Please keep your launcher installed: without it the TV may have no home screen to go to. If you\'d like the new home screen, tell us with Report a problem and we\'ll work out the safe way for this TV with you.</string>
+    <string name="home_not_on_tv_next_home_changed_off">If you\'d like the new home screen, turn the TV\'s own home screen back on first. On the TV: Settings, Apps, See all apps, Show system apps, then {app}, and Enable (the names differ a little between TVs). Keep your launcher installed. Then run Setup again, and it checks once more.</string>
+    <string name="home_not_on_tv_next_home_changed_ours">To have this app look after it (the dock, the look and updates), first undo it with the restore of the tool that put it on, which brings the TV\'s own home screen back, then run Setup again. Please don\'t uninstall it before that: the TV may have no other home screen to go to.</string>
+    <string name="home_own_home_screen">the TV\'s own home screen</string>
+    <string name="home_not_on_tv_next_setup">Run Setup again to add it.</string>
+    <string name="home_not_on_tv_next_list">What would change this is a list made for this TV. Help add this TV sends us its report; we make the list from reports like yours and post in your issue when there\'s one to try.</string>
+    <string name="home_run_setup_again">Run Setup again</string>
+    <string name="home_help_add_tv">Help add this TV</string>
+    <!-- 0.4.6: opens the GitHub form with why the new home screen isn't on this TV filled in -->
+    <string name="home_report">Report a problem</string>
+    <!-- 0.4.8: "This is your TV now", the TV's screenshot after a look went to it from this page -->
+    <string name="home_tv_now_title">This is your TV now</string>
+    <string name="home_tv_now_cd">What the TV shows now</string>
+    <string name="home_tv_now_again">Not right? Send it again</string>
+    <!-- 0.4.7 (UX finding 8): installed, not in use, after a failed switch or Use the TV's own home screen -->
+    <string name="home_installed_lead">The new home screen is installed but isn\'t in use. The TV\'s own home screen is in charge.</string>
+    <string name="home_installed_body">Try the switch again runs Setup once more and checks the home screen with you on the TV.</string>
+    <string name="home_installed_rows_note">Shows once the new home screen is in use.</string>
+    <string name="home_try_switch_again">Try the switch again</string>
+    <!-- 0.4.7 (PM 6): a decision Setup made on purpose is not a fault -->
+    <string name="home_by_design">This is by design, not a fault: Setup decided it from what the TV is. What would change it is above. If the TV changed since, Report a problem still reaches us.</string>
+    <string name="home_tv_list">See which TVs get the new home screen</string>
+    <!-- 0.4.7 (must 4): the report sent before (SentReports) -->
+    <string name="home_report_sent">You sent this TV\'s report on {date}. We\'ll post in your issue when there\'s news. You can send it again.</string>
+    <string name="home_fire_tv_name" translatable="false">Fire TV</string>
+    <!-- Under the Dock and Look rows (look2, spec 11.1): a send from the phone replaces what was
+         changed with the TV's own Launcher settings (launcher 2.4 and later). -->
+    <string name="home_tv_changes_note">Settings changed on the TV itself are replaced when you send from here.</string>
+    <!-- look2 Look row: what was last sent, then how many apps in a row -->
+    <string name="home_row_look_summary_picture">{style} with {picture}</string>
+    <string name="home_row_look_summary_photo">{style} with your photo</string>
+    <string name="home_row_look_summary_none">{style}, no picture</string>
+    <string name="home_row_look_columns">{count, plural, one {# app in a row} other {# apps in a row}}</string>
+    <string name="home_row_look_sending">Sending...</string>
+    <!-- look2: a failed look send keeps the draft; Open Look reopens it -->
+    <string name="home_look_failed">The look didn\'t reach the TV.</string>
+    <string name="home_look_failed_open">Open Look</string>
+
+    <!-- M2 Update the home screen (D4): a newer build of our home screen, installed over the old one -->
+    <string name="home_row_update">Update the home screen</string>
+    <string name="home_row_update_note">Version {version} is ready. Your dock and look stay as they are.</string>
+    <string name="home_update_preview_title">Update the home screen?</string>
+    <string name="home_update_preview_body">We\'ll install version {version} over the one on the TV. The dock, the look and the card answers stay. If it is the TV\'s home screen now, it restarts once.</string>
+    <string name="home_update_confirm">Update</string>
+    <string name="home_update_done">The home screen is up to date: version {version}.</string>
+
+    <!-- M2 Use the TV's own home screen: preview, then narration -->
+    <string name="home_stock_preview_title">Use the TV\'s own home screen?</string>
+    <string name="home_stock_preview_body">We\'ll switch the TV\'s own home screen back on and set it as the home screen. The new home screen stays installed.</string>
+    <string name="home_stock_confirm">Use the TV\'s own</string>
+    <string name="home_stock_working">Putting the TV\'s own home screen back...</string>
+    <string name="home_stock_done">The TV\'s own home screen is back. Ours is still installed.</string>
+
+    <!-- M2 Look (theme picker) -->
+    <string name="theme_default">Default</string>
+    <string name="home_look_ended_banner">{picture} has ended. Put your earlier picture back on the TV?</string>
+    <string name="home_look_ended_restore">Put it back</string>
+
+    <!-- S3b Your dock (sheet) -->
+    <string name="dock_title">Your dock</string>
+    <string name="dock_body">Up to {count, spellout} along the bottom. Drag an app by its dots to change the order.</string>
+    <string name="dock_waiting">{count, plural, one {# app waits} other {# apps wait}} in the grid until you pick more apps in a row in Look.</string>
+
+    <!-- RFC-HELPER-1 (test build): the Home button helper's card (PLAN 4.6). -->
+    <string name="helper_card_title">Home button helper</string>
+    <string name="helper_card_on">The Home button opens the new home screen through a small helper. The TV\'s own stays on, so casting keeps working.</string>
+    <string name="helper_card_off_by_tv">The TV has switched the helper off (a restart or a cleaner app). Run Setup again to switch it back on.</string>
+    <string name="helper_card_no_redirect">The helper is on, but the look on the TV does not name the TV\'s home screen, so it does nothing. Switch it off, or run Setup again.</string>
+    <string name="helper_card_redirect_only">The new home screen is set up for the helper, but the helper is off. Run Setup again to switch it back on.</string>
+    <string name="helper_card_escape">On the TV: Settings &gt; Accessibility &gt; Home button switches it off too.</string>
+    <string name="helper_card_apps_only">Google TV keeps running in the background. Its Apps only mode quiets it, but it also switches Search and the Assistant off; you can switch it on in the TV\'s settings.</string>
+    <string name="helper_card_switch_off">Switch off</string>
+
+    <!-- 0.5.0 Make it yours: the hub (D9) and its pages. Widgets has its own file (strings_widgets.xml). -->
+    <string name="miy_title">Make it yours</string>
+    <string name="home_row_hub_note">Look, wallpaper, apps, widgets and the screensaver</string>
+    <string name="miy_row_home">Home screen</string>
+    <string name="miy_row_home_note">Which home screen is in charge, and its updates</string>
+    <string name="miy_preview_caption">This is how the TV will look. Everything below shows here together.</string>
+    <string name="miy_preview_cd">Preview of the TV\'s home screen with your changes</string>
+    <string name="miy_row_look">Look</string>
+    <string name="miy_row_wallpaper">Wallpaper</string>
+    <string name="miy_row_wallpaper_none">No picture</string>
+    <string name="miy_row_wallpaper_photo">Your photo</string>
+    <string name="miy_row_apps">Apps</string>
+    <string name="miy_row_apps_dock">Dock: {names}</string>
+    <string name="miy_row_apps_dock_more">Dock: {names}, plus {count}</string>
+    <string name="miy_row_widgets">Widgets</string>
+    <string name="miy_row_widgets_clock">Clock</string>
+    <string name="miy_row_widgets_greets">Greets {name}</string>
+    <string name="miy_row_widgets_buttons">{count, plural, one {# button} other {# buttons}}</string>
+    <string name="miy_row_widgets_menu">buttons in one menu</string>
+    <string name="miy_row_widgets_second">Second date</string>
+    <string name="miy_row_widgets_stats">TV health</string>
+    <string name="miy_row_inputs">Inputs and Live TV</string>
+    <string name="miy_row_buttons">Remote buttons</string>
+    <string name="miy_row_buttons_helper">Home button helper</string>
+    <string name="miy_row_saver">Screensaver</string>
+    <string name="miy_row_saver_tv">The TV\'s own</string>
+    <string name="miy_row_saver_clock">Clock after {count, plural, one {# minute} other {# minutes}}</string>
+    <string name="miy_start_home">Starts on Home</string>
+    <string name="miy_start_live">Starts on Live TV</string>
+    <string name="miy_start_app">Starts on an app</string>
+    <string name="miy_changes">{count, plural, one {# change not on the TV yet} other {# changes not on the TV yet}}</string>
+    <string name="miy_put">Put it on the TV</string>
+    <string name="miy_discard">Leave it as it is</string>
+    <string name="miy_failed">The changes didn\'t reach the TV. They are still here: try again.</string>
+    <string name="miy_needs_update">Some choices need the newer home screen. Update it on the Home screen page.</string>
+    <string name="miy_apps_sub">Which apps, and where</string>
+    <string name="miy_apps_dock_hint">Apps in a row and names under apps are part of Look.</string>
+    <string name="miy_apps_on_tv">On the TV</string>
+    <string name="miy_apps_move">Move apps with the remote</string>
+    <string name="miy_apps_move_desc">Hold OK on any app on the TV, then Move. Moves stay until you change the dock here.</string>
+    <string name="miy_apps_library">App library</string>
+    <string name="miy_apps_library_desc">A Library button after the last row: every app on the TV.</string>
+    <string name="miy_apps_hidden">Hidden apps</string>
+    <string name="miy_apps_hidden_hint">Hidden apps stay installed and stay in the App library. Apps in your dock are not here: take one out of the dock first.</string>
+    <string name="miy_apps_hidden_cd">Hide {name}</string>
+    <string name="miy_apps_names">Names</string>
+    <string name="miy_apps_names_hint">A tile\'s own name on the TV. Leave it empty for the app\'s name.</string>
+    <string name="miy_apps_name_label">{name} shows as</string>
+    <string name="miy_inputs_start">When the TV starts</string>
+    <string name="miy_inputs_home">Home</string>
+    <string name="miy_inputs_home_desc">The new home screen, as today.</string>
+    <string name="miy_inputs_live">Live TV</string>
+    <string name="miy_inputs_live_desc">Opens {app}.</string>
+    <string name="miy_inputs_app">An app</string>
+    <string name="miy_inputs_app_desc">You pick it on the TV, in the home screen\'s settings, the first time.</string>
+    <string name="miy_inputs_start_hint">Once after each restart. A button you press first always wins, and Home is one press away.</string>
+    <string name="miy_inputs_no_live">This TV has no Live TV app, so it starts on Home or an app.</string>
+    <string name="miy_inputs_elsewhere">Elsewhere</string>
+    <string name="miy_inputs_live_tile">Live TV tile</string>
+    <string name="miy_inputs_live_tile_in">In your dock. Change it in Dock.</string>
+    <string name="miy_inputs_live_tile_out">Not in your dock. Add it in Dock.</string>
+    <string name="miy_inputs_input_key">The remote\'s Input button still opens the TV\'s own input list.</string>
+    <string name="miy_buttons_home">Home button</string>
+    <string name="miy_buttons_none">The remote\'s Home button opens the new home screen.</string>
+    <string name="miy_saver_sub">What the TV shows when nobody is watching</string>
+    <string name="miy_saver_tv">The TV\'s own</string>
+    <string name="miy_saver_tv_desc">The TV\'s own screensaver stays. On Google TV that is Ambient mode.</string>
+    <string name="miy_saver_clock">Clock</string>
+    <string name="miy_saver_clock_desc">A big clock that moves a little, on the home screen.</string>
+    <string name="miy_saver_after">Start after</string>
+    <string name="miy_saver_minutes">{count} min</string>
+    <string name="miy_saver_minutes_cd">{count, plural, one {# minute} other {# minutes}}</string>
+    <string name="miy_saver_behind">Behind the clock</string>
+    <string name="miy_saver_picture">Your home screen picture</string>
+    <string name="miy_saver_black">Plain black, best for OLED</string>
+    <string name="miy_saver_glow_now">Now: a soft glow in the clock\'s colour, the home screen\'s own.</string>
+    <string name="miy_saver_where">Only on the home screen, never over Live TV or an app. The TV\'s own screensaver still starts there.</string>
+</resources>

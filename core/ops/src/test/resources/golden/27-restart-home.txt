@@ -1,0 +1,11 @@
+# Two lines, force-stop then start
+op: RestartHome component=com.uutkarssh.tvhome/.MainActivity
+privilege: COMMUNITY
+timeout_ms: 30000
+stdout_cap: 65536
+line: 'am' 'force-stop' 'com.uutkarssh.tvhome'
+line: 'am' 'start' '-n' 'com.uutkarssh.tvhome/.MainActivity'
+transfer: none
+verify: none
+prior: none
+inverse: none

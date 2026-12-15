@@ -274,7 +274,6 @@ private fun themePreview(t: ThemeOption, home: HomeScreenState): LookPreview? =
             ConfigEncoder.Codec.encode(doc), theme.wallpaper,
             home.dock, home.waitingApps, java.time.LocalDate.now(), 20 * 60 + 30, true)
     }.getOrNull()
-}
 
 // The customisation controls of the Themes page: the launcher's real keys, each applied with the
 // theme's own guarded write (SetTheme), except the clock, which is the Widgets page's control and

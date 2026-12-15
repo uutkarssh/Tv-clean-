@@ -101,7 +101,32 @@ Bump versionCode/versionName; if the launcher version changed also bump
    goldens; the write-template shell test.
 4. LauncherPinTest/SignerAndWifiTest pin version+signer in literals — update on every launcher bump.
 
-## 7. Environment (new sandbox)
+## 7. THE 0.6.0 RELEASE IS OUT (end-of-session update)
+
+- **Green CI:** `5244978` on main (workflow_dispatch run 49612492317) and the same commit tagged
+  `v0.6.0` (tag push run 49614659120) — both GREEN, full `./gradlew check` minus the two standing
+  exclusions, launcher/curtain rebuild + pin verify, APK built and signed.
+- **Release:** https://github.com/uutkarssh/Tv-clean-/releases/tag/v0.6.0 — `app-full-release.apk`,
+  8,611,611 bytes, **SHA-256 `218d4ced6749a947d69ad1faffc553b8d557d96cf3d58c5d30ff633056e2bdbc`**
+  (in the notes, re-verified by downloading the asset and hashing it: exact match).
+- **Signer verified independently:** the APK's v2 signer certificate hashes to
+  `4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e` — the fork's release key, the
+  same value as PinnedLauncher/PinnedCurtain.SIGNER_SHA256 in the committed Pins.kt, so the phone
+  app updates in place over 0.5.1 and both TV apps keep one signer. v2+v3 only, no v1, as before.
+- **The fix commits after the first HANDOFF write:** `1df84f9` (a stray top-level brace my
+  themePreview patch left — the CI compile error), `7bcb169` (the 52-debug-off golden must be
+  exactly GoldenText.render's output: the title comment line comes from the case, extra prose
+  lines are not part of it; state() is a test-local helper, and the columns test needed the TV's
+  installed-launcher record), `5244978` (two catalogue pins: minimal-grey carried a wallpaper.jpg
+  while its config said wallpaper false — the file is removed, the theme is honestly "no picture";
+  ConfigDifferentialTest's matrix is now 125 docs / 125 applied, 25 bundled looks). Every one of
+  those was found by CI, fixed, and the fix proven by the next green run.
+- **NOT changed by any of this:** the app IDs, the install-beside rule, the signing key (the same
+  GitHub secrets, never rotated, never committed), the safety rules, no ads/tracking/new
+  permissions. Nothing has still been run on a real TV — the look fix, the new debug-off and the
+  Themes page are all CI-proven only. `docs/test-checklist.md` is the next step.
+
+## 8. Environment (new sandbox)
 
 Token: given in chat, kept at `/home/z/my-project/.token` (never printed/committed; sandbox
 recycled between messages — a NEW session needs it re-sent). `/home/z/my-project/bin/gha` is a

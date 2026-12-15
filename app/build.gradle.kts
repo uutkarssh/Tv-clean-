@@ -7,8 +7,8 @@ android {
     // The app's version, in one place for every store flavour and for F-Droid's checkupdates
     // (STORES-PLAN 0 and 3): GitHub, F-Droid and Google Play ship the same versionCode and versionName.
     defaultConfig {
-        // Test build 0.5.0-beta1 (a GitHub pre-release, never offered by a release's update check): code 32
-        // installs over 0.4.9-beta1 (31), 0.4.8 (30) and every earlier build with the same key; the 0.5.0 release takes 33.
+        // The fork's own numbering, continuing upstream's: 33 was 0.5.1 (upstream's beta1 was 32),
+        // 34 is 0.6.0. One code per release, never reused.
         versionCode = 33
         versionName = "0.5.1"
     }

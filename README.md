@@ -177,22 +177,25 @@ picks it up in its next release. See also [CONTRIBUTING.md](CONTRIBUTING.md#prop
 <details>
 <summary><b>Check the download</b></summary>
 
-Every release is signed by the same key, whose certificate SHA-256 is (also in
+Every release of this fork is signed by the fork's own release key (kept only in the repository's
+GitHub Actions secrets), whose certificate SHA-256 is (also in
 [docs/release-signer.sha256](docs/release-signer.sha256)):
 
 ```
-eaf7af3867bb29ff4bb038854842c93f42ffe4198a087e611cb18f925201cd65
+4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e
 ```
 
 ```bash
-sha256sum cleanyourtv-0.2.0.apk                 # compare with the release notes
-apksigner verify --print-certs cleanyourtv-0.2.0.apk
+sha256sum app-full-release.apk                 # compare with the release notes
+apksigner verify --print-certs app-full-release.apk
 ```
 
 Android refuses an update signed by any other key, so after the first install every update is
-checked for you. The build is reproducible: for every release tag CI builds the unsigned APK from
-the public source, and `scripts/verify-release.sh` checks that the published APK is exactly that
-build plus a signature.
+checked for you. The upstream app's own releases (`udhaykumarbala/cleanyourtv-app`) are signed
+with a different key and install beside this one.
+
+> Note: upstream's build-farm reproducibility (`scripts/verify-release.sh`) does not apply to this
+> fork — its releases are built by this repository's own GitHub Actions workflow.
 </details>
 
 ## For developers

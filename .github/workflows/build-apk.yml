@@ -71,6 +71,19 @@ jobs:
           name: release-apk
           path: ${{ steps.sha.outputs.path }}
 
+      # The fork's §10.1 wart, closed: the rebuilt TV assets and the pins regenerated from them are
+      # uploaded too, so what a green run built can be committed back to main. Once they are, a
+      # fresh clone passes :core:trust and :core:probe without the rebuild step (the committed
+      # curtain then carries the fork's signer, as the one-signer rule demands).
+      - name: Upload the rebuilt TV assets and pins (commit-back)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-assets-and-pins
+          path: |
+            android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk
+            android/platform/src/main/assets/bundled/cleanyourtv-curtain.apk
+            core/trust/src/main/kotlin/tv/cleanyour/core/trust/Pins.kt
+
       - name: Publish the release (tag builds only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:

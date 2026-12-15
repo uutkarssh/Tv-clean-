@@ -3,17 +3,13 @@
 Every choice I made on your behalf while working alone, newest first. "Safe default" means: nothing
 on your TV changes until you run the app yourself.
 
-## The missing GitHub token
+## The GitHub token (resolved)
 
-You wrote "use the GitHub token I give you", but no token ever arrived in the message (I checked the
-message, the upload folder and the environment — there is none, and none was needed to read the two
-public source repositories). So everything that needs your repository
-(https://github.com/uutkarssh/Tv-clean-) — pushing the code, creating the Actions secrets, running the
-workflow, publishing the release — could not be done from here. I did NOT fake it. Everything is
-prepared and verified locally instead: the full repository with all five phases of work, a working
-build (the release APK was built and its tests ran green in my sandbox), and a workflow file that
-GitHub runs the moment the code is pushed. `docs/phone-steps.md` has the exact steps to do it from
-your phone, with and without a token.
+An earlier revision of this file said the token never arrived. It did arrive later in that same
+session: the repository was pushed, the four signing secrets were created, the workflow ran green
+and the release was published. That stale note — and `docs/phone-steps.md`, the guide written for
+the token-less state — were removed in the 0.6.0 session. The keystore itself was never committed
+and now exists only as the Actions secrets; the local copies were wiped.
 
 ## Base version
 

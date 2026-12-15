@@ -1237,7 +1237,9 @@ class ManageMachinesTest {
         val tv = h.knownTv()
         val apps = (1..6).map { PackageName("com.example.app$it") }
         h.snapshots.save(Samples.snapshot(packages = Samples.miTvPackages() + apps.associateWith { state(true) }, takenAtMs = Samples.NOW_MS + 1))
-        val m = HomeScreenMachine(h.manageDeps(encoder = ConfigEncoder.Codec), backgroundScope, tv.id)
+        val sixColumns = Theme("six-columns", "Six columns", "Six smaller tiles", LauncherConfigDoc(columns = 6), null)
+        val deps = h.manageDeps(encoder = ConfigEncoder.Codec, themes = FakeThemeSource(listOf(sixColumns)))
+        val m = HomeScreenMachine(deps, backgroundScope, tv.id)
         settle()
         m.dispatch(HomeScreenIntent.SetTheme("six-columns", columns = 5)); settle()
         val doc = h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc

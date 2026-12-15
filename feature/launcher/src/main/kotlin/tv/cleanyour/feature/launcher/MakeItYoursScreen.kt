@@ -314,6 +314,8 @@ private fun ColumnScope.ThemeCustomisation(home: HomeScreenState, onHome: (HomeS
 // The fork's default theme id, the one Reset sends (0.4.0's default look).
 private const val DEFAULT_THEME_ID = "mono-lime"
 
+@Composable
+private fun wallpaperLine(home: HomeScreenState): String {
     val pic = home.sentPicture
     return when {
         home.sentStyle == null -> stringResource(R.string.miy_row_wallpaper_none).takeIf { pic == LookEditorState.NONE } ?: ""

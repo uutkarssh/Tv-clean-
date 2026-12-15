@@ -53,6 +53,12 @@ if cert is None:
 p = 'core/trust/src/main/kotlin/tv/cleanyour/core/trust/Pins.kt'
 t = open(p, encoding='utf-8').read()
 
+# Patch ONLY PinnedLauncher: PinnedCurtain (later in the same file) pins upstream's own
+# curtain APK and must never be touched here. Its constants would otherwise match too.
+CURTAIN = 'object PinnedCurtain'
+i = t.index(CURTAIN)
+head, tail = t[:i], t[i:]
+
 
 def repl(t, pat, new):
     t2, k = re.subn(pat, new, t)
@@ -61,12 +67,12 @@ def repl(t, pat, new):
 
 
 if vc is not None:
-    t = repl(t, r'const val VERSION_CODE = \d+L', 'const val VERSION_CODE = %dL' % vc)
-    t = repl(t, r'const val VERSION_NAME = "[^"]*"', 'const val VERSION_NAME = "%s"' % vn)
-t = repl(t, r'const val SIZE = [\d_]+L', 'const val SIZE = %dL' % size)
-t = repl(t, r'const val SHA256 = "[0-9a-f]{64}"', 'const val SHA256 = "%s"' % sha)
-t = repl(t, r'const val SIGNER_SHA256 = "[0-9a-f]{64}"', 'const val SIGNER_SHA256 = "%s"' % cert)
-open(p, 'w', encoding='utf-8').write(t)
+    head = repl(head, r'const val VERSION_CODE = \d+L', 'const val VERSION_CODE = %dL' % vc)
+    head = repl(head, r'const val VERSION_NAME = "[^"]*"', 'const val VERSION_NAME = "%s"' % vn)
+head = repl(head, r'const val SIZE = [\d_]+L', 'const val SIZE = %dL' % size)
+head = repl(head, r'const val SHA256 = "[0-9a-f]{64}"', 'const val SHA256 = "%s"' % sha)
+head = repl(head, r'const val SIGNER_SHA256 = "[0-9a-f]{64}"', 'const val SIGNER_SHA256 = "%s"' % cert)
+open(p, 'w', encoding='utf-8').write(head + tail)
 print('Pins.kt: versionCode=%s versionName=%s size=%d' % (vc, vn, size))
 print('        sha256=%s' % sha)
 print('        signer=%s' % cert)

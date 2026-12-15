@@ -1,0 +1,15 @@
+{
+  "background_color": "#10141F",
+  "wallpaper": "wallpaper.jpg",
+  "wallpaper_dim": 20,
+  "ambient_glow": false,
+  "app_glow": false,
+  "sky_intensity": 0,
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.amazon.amazonvideo.livingroom",
+    "com.google.android.youtube.tv",
+    "com.mitv.tvinput"
+  ],
+  "columns": 4
+}

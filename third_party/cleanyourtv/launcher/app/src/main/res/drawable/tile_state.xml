@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tile: the flat panel; focused, the same panel with the 2dp lime border. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/tile_focus" />
+    <item android:drawable="@drawable/tile_bg" />
+</selector>

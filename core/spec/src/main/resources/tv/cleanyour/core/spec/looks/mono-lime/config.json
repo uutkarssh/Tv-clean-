@@ -1,0 +1,23 @@
+{
+  "background_color": "#141416",
+  "dock_band": true,
+  "dock_opacity": 100,
+  "wallpaper": false,
+  "show_greeting": true,
+  "header_white": true,
+  "ambient_glow": false,
+  "app_glow": false,
+  "sky_intensity": 0,
+  "cinematic_home": false,
+  "cinematic_art": 0,
+  "glass_style": "rim",
+  "dock_glass": false,
+  "dock_title": false,
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.amazon.amazonvideo.livingroom",
+    "com.google.android.youtube.tv",
+    "com.mitv.tvinput"
+  ],
+  "columns": 4
+}

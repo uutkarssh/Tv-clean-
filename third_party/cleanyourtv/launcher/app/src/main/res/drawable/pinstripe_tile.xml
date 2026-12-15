@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header's very faint vertical pinstripes: a 28x1 tile with one 1px line, repeated. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/pinstripe_tile_png"
+    android:tileMode="repeat" />

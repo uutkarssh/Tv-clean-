@@ -1,0 +1,17 @@
+{
+  "background_color": "#000000",
+  "wallpaper": false,
+  "dock_band": false,
+  "ambient_glow": false,
+  "app_glow": false,
+  "sky_intensity": 0,
+  "show_greeting": true,
+  "clock_format": 24,
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.amazon.amazonvideo.livingroom",
+    "com.google.android.youtube.tv",
+    "com.mitv.tvinput"
+  ],
+  "columns": 4
+}

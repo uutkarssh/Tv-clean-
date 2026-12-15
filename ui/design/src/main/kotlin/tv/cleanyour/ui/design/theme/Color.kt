@@ -30,12 +30,12 @@ data class CytColors(
 )
 
 val DarkCytColors = CytColors(
-    bg = Color(0xFF000000), surface1 = Color(0xFF0E0E10), surface2 = Color(0xFF1C1C1E),
-    surface3 = Color(0xFF2A2A2E), rim = Color(0x33FFFFFF), outline = Color(0x1FFFFFFF),
-    outlineStrong = Color(0x5CFFFFFF), textPrimary = Color(0xFFF5F5F7),
-    textSecondary = Color(0xFFA1A1A6), textTertiary = Color(0xFF98989E),
-    primary = Color(0xFFF5F5F7), onPrimary = Color(0xFF000000), primaryPressed = Color(0xFFE2E2E6),
-    accent = Color(0xFF8C9BFF),
+    bg = Color(0xFF141416), surface1 = Color(0xFF1E1E21), surface2 = Color(0xFF1E1E21),
+    surface3 = Color(0xFF242428), rim = Color(0xFF2C2C30), outline = Color(0xFF2C2C30),
+    outlineStrong = Color(0x5CFFFFFF), textPrimary = Color(0xFFEDEDEF),
+    textSecondary = Color(0xFF9B9BA3), textTertiary = Color(0xFF9B9BA3),
+    primary = Color(0xFFCCFF00), onPrimary = Color(0xFF141416), primaryPressed = Color(0xFFE2E2E6),
+    accent = Color(0xFFCCFF00),
     glowBrand = Color(0xFF5B6CFF), glowTv = Color(0xFFB9C2CC),
     success = Color(0xFF30D158), successContainer = Color(0xFF0D2A16),
     onSuccessContainer = Color(0xFF5CE07E), warning = Color(0xFFFFB340),

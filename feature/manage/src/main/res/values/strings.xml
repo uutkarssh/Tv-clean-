@@ -59,6 +59,16 @@
     <string name="manage_row_restore">Restore point</string>
     <string name="manage_row_restore_sub">{date}. Undo everything from here.</string>
     <string name="manage_row_tvsettings">TV settings</string>
+    <!-- This fork (0.6.0): the debugging card — what the record says, the one action, the result. -->
+    <string name="manage_debug_title">Debugging on the TV</string>
+    <string name="manage_debug_on">The TV still allows debugging over the network. Turn it off when you are done, and the app checks the port is closed.</string>
+    <string name="manage_debug_off">Debugging on the TV is off. The port the app used (5555) did not answer.</string>
+    <string name="manage_debug_unknown">The TV did not answer the check, so whether debugging is off could not be confirmed.</string>
+    <string name="manage_debug_button">Turn debugging off now</string>
+    <string name="manage_debug_button_working">Switching debugging off...</string>
+    <string name="manage_debug_result_off">Debugging is off. Port 5555 is closed.</string>
+    <string name="manage_debug_result_on">The TV still answers on port 5555. Switch it off from the TV: Settings > Device Preferences > Developer options.</string>
+    <string name="manage_debug_result_unknown">Could not confirm. The TV did not answer; it may be off or asleep.</string>
     <string name="manage_add_tv">+ Set up another TV</string>
     <string name="manage_offline_banner">Lost the TV. Is it still on?</string>
     <string name="manage_reconnect">Reconnect</string>

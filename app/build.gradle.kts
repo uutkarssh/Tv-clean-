@@ -9,8 +9,8 @@ android {
     defaultConfig {
         // The fork's own numbering, continuing upstream's: 33 was 0.5.1 (upstream's beta1 was 32),
         // 34 is 0.6.0. One code per release, never reused.
-        versionCode = 33
-        versionName = "0.5.1"
+        versionCode = 34
+        versionName = "0.6.0"
     }
     // STORES-PLAN 1: one codebase, two store builds, the same applicationId and signing certificate.
     // `full` (GitHub and F-Droid) checks GitHub for a newer release and offers the optional add-ons;

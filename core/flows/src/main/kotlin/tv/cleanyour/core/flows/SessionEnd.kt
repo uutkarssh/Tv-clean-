@@ -108,15 +108,22 @@ class SessionEnd(
     }
 
     // The port still answers after debug_off: what the TV says, not what the port says (see the class comment).
+    // This fork (0.6.0): the read-back covers wireless debugging too. On Android 11 (MiTV-AXFR0)
+    // adb_enabled can read 0 while adb_wifi_enabled still reads 1, and the app would say "off"
+    // with the wireless daemon still listening; both must read 0 before it does.
     private suspend fun readBack(tv: Tv, host: String): DebugState {
         val opened = withTimeoutOrNull(handshakeMs) { attempt { sessions.openKnown(Endpoint.PlainTcp(host), tv.id) }.getOrNull() }
         return when (opened) {
             is OpenResult.Ok -> {
-                val read = withTimeoutOrNull(readMs) { attempt { runner.readSnapshot(opened.session).settings[SettingKey.ADB_ENABLED] } }
+                val read = withTimeoutOrNull(readMs) { attempt { runner.readSnapshot(opened.session).settings } }
                 when {
                     read == null || read.isFailure -> DebugState.UNKNOWN
-                    read.getOrNull()?.trim() == "0" -> DebugState.OFF
-                    else -> DebugState.ON
+                    else -> {
+                        val s = read.getOrThrow()
+                        val usb = s[SettingKey.ADB_ENABLED]?.trim()
+                        val wifi = s[SettingKey.ADB_WIFI_ENABLED]?.trim()
+                        if (usb == "0" && (wifi == null || wifi == "0" || wifi == "null")) DebugState.OFF else DebugState.ON
+                    }
                 }
             }
             is OpenResult.Failed -> when (opened.error) {

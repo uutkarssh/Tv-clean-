@@ -157,6 +157,16 @@ class BundledThemeSource : ThemeSource, PictureSource {
             Entry("library", "Library", "Every app on one calm page, no dock band, warm lamp light.", LOOKS),
             Entry("arcade", "Arcade", "A neon sun over a glowing grid, and tiles that bounce.", LOOKS),
             Entry("mist", "Mist", "Soft out of focus light in indigo, teal and peach.", LOOKS),
+            // This fork (0.6.0): eight more original themes, each a flat calm picture and the
+            // launcher's real config.json keys — bundled in the APK, no network needed.
+            Entry("ocean", "Ocean", "Deep teal water and one pale light from the surface.", LOOKS),
+            Entry("sunset", "Sunset", "An amber sky into plum, a low sun over a dark ridge.", LOOKS),
+            Entry("forest", "Forest", "Green gloom with light falling through the trees.", LOOKS),
+            Entry("neon-night", "Neon Night", "Near-black indigo with two neon glows.", LOOKS),
+            Entry("retro", "Retro", "A cream-to-rust sun with scanlines, on a dark band.", LOOKS),
+            Entry("minimal-grey", "Minimal Grey", "Two quiet greys and one thin line. Nothing else.", LOOKS),
+            Entry("midnight-blue", "Midnight Blue", "Deep blue night with a small cold moon.", LOOKS),
+            Entry("sand", "Sand", "Warm dune curves under a pale sky.", LOOKS),
         )
 
         val themes: List<Theme> by lazy {

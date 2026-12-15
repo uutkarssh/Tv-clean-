@@ -38,6 +38,15 @@ class SessionEndReadBackTest {
         prober.snapshotFor = { reason -> Samples.miTvSnapshot(reason).let { it.copy(settings = it.settings + (SettingKey.ADB_ENABLED to value)) } }
     }
 
+    // This fork (0.6.0): the read-back covers wireless debugging too. adb_enabled 0 with
+    // adb_wifi_enabled 1 (an Android 11 TV such as the MiTV-AXFR0 after only USB debugging was
+    // switched off) is still ON: the wireless daemon keeps listening.
+    private fun Harness.readsBoth(usb: String?, wifi: String?) {
+        prober.snapshotFor = { reason -> Samples.miTvSnapshot(reason).let {
+            it.copy(settings = it.settings + (SettingKey.ADB_ENABLED to usb) + (SettingKey.ADB_WIFI_ENABLED to wifi))
+        } }
+    }
+
     private suspend fun Harness.switchOffWith(sessions: SessionManager = this.sessions): DebugState {
         val t = knownTv()
         discovery.open5555[HOST] = true
@@ -96,5 +105,26 @@ class SessionEndReadBackTest {
         h.discovery.open5555[HOST] = false
         assertEquals(DebugState.OFF, SessionEnd(h.sessions, h.discovery, h.tvs, h.runner, h.foreground).switchOff(t.id))
         assertTrue(h.sessions.knownOpens.isEmpty())
+    }
+
+    // This fork (0.6.0): both settings must read 0 before the record says "off" — a TV whose
+    // wireless debugging is still on (adb_wifi_enabled 1, adb_enabled 0) stays ON.
+    @Test fun wirelessDebuggingStillOnKeepsTheRecordOn() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.readsBoth("0", "1")
+        assertEquals(DebugState.ON, h.switchOffWith())
+        assertEquals(DebugState.ON, h.tvs.tvs.value.single().debugging)
+    }
+
+    @Test fun bothSettingsZeroIsOff() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.readsBoth("0", "0")
+        assertEquals(DebugState.OFF, h.switchOffWith())
+    }
+
+    @Test fun wirelessSettingMissingWithUsbZeroIsOff() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.readsBoth("0", null)
+        assertEquals(DebugState.OFF, h.switchOffWith())
     }
 }

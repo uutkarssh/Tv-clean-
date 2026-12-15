@@ -133,7 +133,9 @@ data class HomeScreenState(
 
 sealed interface HomeScreenIntent {
     data class SetDock(val dock: List<PackageName>) : HomeScreenIntent
-    data class SetTheme(val id: String, val picture: String? = null) : HomeScreenIntent
+    // `columns` (this fork, 0.6.0): the Themes page's apps-in-a-row control, applied with the theme;
+    // null keeps the look's own, as before.
+    data class SetTheme(val id: String, val picture: String? = null, val columns: Int? = null) : HomeScreenIntent
     // 0.4.0: the Look sheet, starting from the TV's look; look2: after a failed send, the kept draft.
     data object OpenLook : HomeScreenIntent
     data class Look(val edit: LookEdit) : HomeScreenIntent   // look2: every tap of the Look editor
@@ -271,7 +273,7 @@ class HomeScreenMachine(
             // off would drop out and change dock_apps, and the TV's own dock edit would stop applying,
             // upstream #340). Only SetDock changes the list.
             // A look tap resets apps in a row to that look's own (columns null).
-            is HomeScreenIntent.SetTheme -> if (Looks.offered(event.id, d.clock.today())) scope.launch { apply(savedDock() ?: after.dock.map { it.pkg }, event.id, event.picture, columns = null) }
+            is HomeScreenIntent.SetTheme -> if (Looks.offered(event.id, d.clock.today())) scope.launch { apply(savedDock() ?: after.dock.map { it.pkg }, event.id, event.picture, columns = event.columns) }
             // look2: the draft goes to the TV in the new form; it and a new photo are kept until the
             // result, so a failed send loses neither (OpenLook reopens the draft).
             HomeScreenIntent.UseLook -> before.look?.takeUnless { sending || !it.canSend }?.let { l ->

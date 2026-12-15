@@ -66,6 +66,10 @@ data class ManageState(
     val loading: Boolean = true,
     val addOns: Boolean = true,       // STORES-PLAN 1: the "Cards and modules" row (off in the Play build)
     val switchingHome: Boolean = false,   // 0.4.6: the wizard Home row's "Switch it back on" is running
+    // This fork (0.6.0): "Turn debugging off now" is running, and what the switch-off recorded
+    // (null: never asked in this screen; OFF, ON or UNKNOWN once it answered).
+    val debugOffWorking: Boolean = false,
+    val debugOffResult: DebugState? = null,
 ) {
     val current: TvCard? get() = cards.firstOrNull { it.id == selected } ?: cards.firstOrNull()
 }
@@ -92,6 +96,9 @@ sealed interface ManageIntent {
     // 0.4.8 (PLAN item 4): Manage is on screen (the app came back, or a page above it closed) or left it.
     data object Resumed : ManageIntent
     data object Paused : ManageIntent
+    // This fork (0.6.0): "Turn debugging off now" on the debugging card, for a TV the record says
+    // is still reachable with debugging on (Finish could not switch it off, or it was left on).
+    data object DebugOffNow : ManageIntent
 }
 
 class ManageMachine(
@@ -106,6 +113,9 @@ class ManageMachine(
     private data object Reconnecting
     private data class WizardHomeRead(val tvId: TvId, val applies: Boolean, val stockBack: Boolean = false)
     private data class SwitchingHome(val on: Boolean)
+    // This fork (0.6.0): the debugging-off run's progress and its answer.
+    private data class DebugOffWorking(val on: Boolean)
+    private data class DebugOffAnswer(val tvId: TvId, val state: DebugState)
     private data class RestartsRead(val tvId: TvId, val tally: RestartTally)
     // 0.4.6: what the last connect read of each TV's Home said (WizardHome), for the cards.
     private val wizardHomes = java.util.concurrent.ConcurrentHashMap<TvId, Boolean>()
@@ -287,6 +297,11 @@ class ManageMachine(
         Reconnecting -> state.copy(reconnecting = true)
         is WizardHomeRead -> state.copy(cards = state.cards.map { if (it.id == event.tvId) it.copy(wizardHome = event.applies, stockHomeBack = event.stockBack) else it })
         is SwitchingHome -> state.copy(switchingHome = event.on)
+        // This fork (0.6.0): the debugging-off card's two events — the spinner, and the answer
+        // (which also refreshes the card, whose debugging field comes from the record).
+        is DebugOffWorking -> state.copy(debugOffWorking = event.on)
+        is DebugOffAnswer -> state.copy(debugOffWorking = false, debugOffResult = event.state,
+            cards = state.cards.map { if (it.id == event.tvId) it.copy(debugging = event.state) else it })
         is RestartsRead -> state.copy(cards = state.cards.map { if (it.id == event.tvId) it.copy(restarts = event.tally) else it })
         is Reconnected -> state.copy(reconnecting = false, offline = !event.ok && state.offline)
         else -> state
@@ -307,6 +322,14 @@ class ManageMachine(
                 if (ok) connected()
             }
             ManageIntent.SwitchStockHomeOn -> if (id != null && !before.switchingHome && after.current?.wizardHome == true) scope.launch { switchStockHomeOn(id) }
+            // This fork (0.6.0): the debugging card's one action. A TV whose record says "off" or
+            // has nothing running is refused by the UI; the write itself is the same one Finish
+            // runs (SessionEnd.switchOff: the DebugOff plan, then the 5555 probe and the read-back).
+            ManageIntent.DebugOffNow -> if (id != null && !before.debugOffWorking) scope.launch {
+                send(DebugOffWorking(true))
+                val state = d.sessionEnd.switchOff(id)
+                send(DebugOffAnswer(id, state))
+            }
             is ManageIntent.Open -> if (event.section != ManageSection.MODULES || d.store.addOns) id?.let { effect(ManageEffect.Navigate("${event.section.key}/${it.value}")) }
             ManageIntent.SetUpAnother -> effect(ManageEffect.Navigate("setup"))
             ManageIntent.CleanAgain -> id?.let { effect(ManageEffect.Navigate("setup/${it.value}")) }

@@ -139,7 +139,13 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             Rendered(op, emptyList(), null, Privilege.READ, null, op.seconds * 1000L, CAP_DEFAULT)
         }
         Op.Reboot -> Rendered(op, lines(line("reboot")), null, Privilege.TAKEOVER, null, T_REBOOT, CAP_DEFAULT)
-        Op.DebugOff -> Rendered(op, lines(line(SETTINGS, "put", "global", SettingKey.ADB_ENABLED.key, "0")), null, Privilege.SESSION_END, null, T_DEFAULT, CAP_DEFAULT)
+        // This fork (0.6.0): on Xiaomi Android 11 firmware (MiTV-AXFR0), turning adb_enabled off alone
+        // can leave adbd listening on 5555, because persist.adb.tcp.port survives the setting. The
+        // property is cleared too (upstream's own connection guide relies on it being empty). The
+        // step stays SESSION_END and needs no verify: SessionEnd probes 5555 after the run and reads
+        // the settings back when something still answers (the one place the outcome is decided).
+        Op.DebugOff -> Rendered(op, lines(line(SETTINGS, "put", "global", SettingKey.ADB_ENABLED.key, "0"),
+            line("setprop", "persist.adb.tcp.port", "0")), null, Privilege.SESSION_END, null, T_DEFAULT, CAP_DEFAULT)
         is Op.CurtainCue -> cue(op)
         // RFC-HELPER-1: the Home button helper's three ops, each one HelperLines template.
         is Op.AccessibilityAdd -> Rendered(op, lines(ShellLine(HelperLines.add(op.expected, op.component))), null, Privilege.TAKEOVER,

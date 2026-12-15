@@ -9,8 +9,10 @@ import tv.cleanyour.core.engine.JournalRecord
 import tv.cleanyour.core.engine.PauseReason
 import tv.cleanyour.core.engine.RunState
 import tv.cleanyour.core.model.AdbError
+import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.EnabledState
 import tv.cleanyour.core.model.PackageState
+import tv.cleanyour.core.model.SettingKey
 import tv.cleanyour.core.engine.RunStatus
 import tv.cleanyour.core.engine.StartRefusal
 import tv.cleanyour.core.engine.StartResult
@@ -1206,6 +1208,58 @@ class ManageMachinesTest {
         val d3 = refused.manageDeps()
         assertIs<WriteResult.Paused>(TvWriter(d3).write(tv3.id, PlanRequest.PutBack(stock.pkg)))
         assertNull(assertNotNull(d3.openWrites.current.value).tookHome)
+    }
+
+    // This fork (0.6.0): the debugging card's "Turn debugging off now" runs the same switch-off
+    // Finish runs (the DebugOff plan, the 5555 probe, the read-back) and shows the answer: the
+    // record and the card both say what the TV really has, and the button cannot run twice.
+    @Test fun debugOffNowRunsTheSwitchOffAndShowsTheResult() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val tv = h.knownTv()
+        h.discovery.open5555[HOST] = false   // the port closes: the switch-off is confirmed OFF
+        val m = ManageMachine(h.manageDeps(), backgroundScope, tv.id)
+        settle()
+        assertEquals(DebugState.ON, assertNotNull(m.state.value.current).debugging, "the record starts as the fixture left it: on")
+        m.dispatch(ManageIntent.DebugOffNow)
+        settle(1_000)
+        assertFalse(m.state.value.debugOffWorking)
+        assertEquals(DebugState.OFF, m.state.value.debugOffResult)
+        assertEquals(DebugState.OFF, assertNotNull(m.state.value.current).debugging)
+        assertEquals(DebugState.OFF, h.tvs.tvs.value.single { it.id == tv.id }.debugging)
+        assertTrue(h.planner.requests.any { it == PlanRequest.DebugOff })
+    }
+
+    // This fork (0.6.0): the Themes page's apps-in-a-row control rides the theme's own write:
+    // SetTheme(id, columns = 5) sends the theme with columns 5 (the same override the Look
+    // sheet writes), and SetTheme without columns keeps the look's own.
+    @Test fun setThemeCanCarryTheColumnsOverride() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val tv = h.knownTv()
+        val apps = (1..6).map { PackageName("com.example.app$it") }
+        h.snapshots.save(Samples.snapshot(packages = Samples.miTvPackages() + apps.associateWith { state(true) }, takenAtMs = Samples.NOW_MS + 1))
+        val m = HomeScreenMachine(h.manageDeps(encoder = ConfigEncoder.Codec), backgroundScope, tv.id)
+        settle()
+        m.dispatch(HomeScreenIntent.SetTheme("six-columns", columns = 5)); settle()
+        val doc = h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc
+        assertEquals(5, doc.columns)
+        m.dispatch(HomeScreenIntent.SetTheme("six-columns")); settle()
+        assertEquals(6, h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().doc.columns, "the look's own columns stand without an override")
+    }
+
+    @Test fun debugOffNowRecordsOnWhenThePortStillAnswers() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        val tv = h.knownTv()
+        h.discovery.open5555[HOST] = true    // something still answers on 5555
+        h.prober.snapshotFor = { reason -> Samples.miTvSnapshot(reason).let {
+            it.copy(settings = it.settings + (SettingKey.ADB_ENABLED to "1") + (SettingKey.ADB_WIFI_ENABLED to "1"))
+        } }
+        val m = ManageMachine(h.manageDeps(), backgroundScope, tv.id)
+        settle()
+        m.dispatch(ManageIntent.DebugOffNow)
+        settle(2_000)
+        assertFalse(m.state.value.debugOffWorking)
+        assertEquals(DebugState.ON, m.state.value.debugOffResult)
+        assertEquals(DebugState.ON, assertNotNull(m.state.value.current).debugging)
     }
 }
 

@@ -172,6 +172,20 @@
     <string name="miy_discard">Leave it as it is</string>
     <string name="miy_failed">The changes didn\'t reach the TV. They are still here: try again.</string>
     <string name="miy_needs_update">Some choices need the newer home screen. Update it on the Home screen page.</string>
+    <!-- This fork (0.6.0): the Themes page of Make it yours — a gallery of every bundled theme
+         with a live preview card and one-tap Apply, plus the simple customisation controls. -->
+    <string name="miy_row_themes">Themes</string>
+    <string name="miy_themes_sub">{count, plural, one {# theme} other {# themes}}, all inside the app</string>
+    <string name="miy_themes_applied">On the TV</string>
+    <string name="miy_themes_apply">Apply</string>
+    <string name="miy_themes_applying">Sending to the TV...</string>
+    <string name="miy_themes_reset">Reset to default</string>
+    <string name="miy_themes_reset_label">Send Mono Lime, four columns, band on, clock as the TV is set, no picture. The dock and your apps are kept.</string>
+    <string name="miy_themes_customize">Customise</string>
+    <string name="miy_themes_customize_hint">Changes go to the TV with the theme you apply.</string>
+    <string name="miy_themes_customize_wallpaper">Wallpaper</string>
+    <string name="miy_themes_customize_columns">Apps in a row</string>
+    <string name="miy_themes_customize_clock">Clock</string>
     <string name="miy_apps_sub">Which apps, and where</string>
     <string name="miy_apps_dock_hint">Apps in a row and names under apps are part of Look.</string>
     <string name="miy_apps_on_tv">On the TV</string>

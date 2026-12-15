@@ -2,22 +2,32 @@ package tv.cleanyour.feature.launcher
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import tv.cleanyour.core.flows.Busy
+import tv.cleanyour.core.flows.ConfigEncoder
+import tv.cleanyour.core.flows.LookPicture
+import tv.cleanyour.core.flows.LookPreview
+import tv.cleanyour.core.flows.ThemeOption
+import tv.cleanyour.core.spec.BundledThemeSource
+import tv.cleanyour.core.spec.DockLayers
 import tv.cleanyour.core.flows.HomeScreenIntent
 import tv.cleanyour.core.flows.HomeScreenState
 import tv.cleanyour.core.flows.MakeItYoursIntent
@@ -42,6 +52,7 @@ import tv.cleanyour.ui.design.component.PhotoPicker
 import tv.cleanyour.ui.design.component.PrimaryButton
 import tv.cleanyour.ui.design.component.ProgressBar
 import tv.cleanyour.ui.design.component.ScreenScaffold
+import tv.cleanyour.ui.design.component.SecondaryButton
 import tv.cleanyour.ui.design.component.ScreenTitle
 import tv.cleanyour.ui.design.component.SegmentOption
 import tv.cleanyour.ui.design.component.SegmentedChoice
@@ -63,7 +74,7 @@ import tv.cleanyour.ui.design.theme.Glow
 // bottom, and go to the TV with one "Put it on the TV". The page itself (which page shows) is the app's, so Back
 // returns to the hub (AppRoot).
 enum class HubPage(val key: String) {
-    HUB("hub"), APPS("apps"), WIDGETS("widgets"), INPUTS("inputs"), BUTTONS("buttons"), SAVER("saver");
+    HUB("hub"), THEMES("themes"), APPS("apps"), WIDGETS("widgets"), INPUTS("inputs"), BUTTONS("buttons"), SAVER("saver");
 
     companion object { fun of(key: String?): HubPage = entries.firstOrNull { it.key == key } ?: HUB }
 }
@@ -95,6 +106,7 @@ fun MakeItYoursScreen(
     ) {
         when (page) {
             HubPage.HUB -> HubContent(home, settings, onPage, onHome, busy, onOpenHomePage)
+            HubPage.THEMES -> ThemesContent(home, onHome, onPage)
             HubPage.APPS -> AppsContent(settings, onSettings, home, onDock = { dockOpen = true })
             HubPage.WIDGETS -> {
                 ScreenTitle(stringResource(R.string.miy_row_widgets), Modifier.padding(top = 20.dp))
@@ -165,6 +177,12 @@ private fun ColumnScope.HubContent(home: HomeScreenState, settings: MakeItYoursS
         ListDivider()
         ListRow(stringResource(R.string.miy_row_wallpaper), subtitle = wallpaperLine(home), onClick = if (idle) ({ onHome(HomeScreenIntent.OpenLook) }) else null)
         ListDivider()
+        // This fork (0.6.0): the Themes gallery — every bundled theme with a live preview and a
+        // one-tap Apply, plus the simple customisation controls and Reset to default.
+        ListRow(stringResource(R.string.miy_row_themes),
+            subtitle = msg(R.string.miy_themes_sub, "count" to home.themes.size),
+            onClick = if (idle) ({ onPage(HubPage.THEMES) }) else null)
+        ListDivider()
         ListRow(stringResource(R.string.miy_row_apps), subtitle = appsLine(home), onClick = { onPage(HubPage.APPS) })
         ListDivider()
         ListRow(stringResource(R.string.miy_row_widgets), subtitle = widgetsLine(settings), onClick = { onPage(HubPage.WIDGETS) })
@@ -191,8 +209,111 @@ private fun ColumnScope.HubContent(home: HomeScreenState, settings: MakeItYoursS
     }
 }
 
+// This fork (0.6.0): the Themes page. Every bundled theme as a card with the TV's own preview
+// drawing (TvPreview over the theme's doc — no fake screenshot), a one-tap Apply that runs the
+// same guarded write the Look sheet uses (so a failure keeps the TV's current look and the
+// open-run card names the failed step with its Copy error button), the simple customisation
+// controls, and Reset to default. Applying asks for the credential like every write (guarded),
+// so it is one tap, but never a silent one.
 @Composable
-private fun wallpaperLine(home: HomeScreenState): String {
+private fun ColumnScope.ThemesContent(home: HomeScreenState, onHome: (HomeScreenIntent) -> Unit, onPage: (HubPage) -> Unit) {
+    ScreenTitle(stringResource(R.string.miy_row_themes), Modifier.padding(top = 20.dp))
+    Body(msg(R.string.miy_themes_sub, "count" to home.themes.size), Modifier.padding(top = 4.dp, start = 4.dp))
+    val busy = home.busy != null
+    if (busy) {
+        LiveLine(stringResource(R.string.miy_themes_applying), Modifier.padding(top = 16.dp))
+        (home.busy as? Busy.Working)?.let { ProgressBar(it.percent / 100f, Modifier.padding(top = 16.dp)) }
+    }
+    if (home.lookFailed) {
+        Banner(stringResource(R.string.miy_failed), BannerTone.WARNING, Modifier.padding(top = 12.dp),
+            actionLabel = stringResource(R.string.home_look_failed_open), onAction = { onHome(HomeScreenIntent.OpenLook) })
+    }
+    // The gallery: one card per theme, the TV's dock drawn in it, the theme's own picture behind.
+    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        home.themes.forEach { t ->
+            ThemeCard(t, home, applied = t.id == home.themeId, enabled = !busy, onApply = { onHome(HomeScreenIntent.SetTheme(t.id)) })
+        }
+    }
+    // The customisation controls: applied with the theme's Apply, kept in the page meanwhile.
+    ThemeCustomisation(home, onHome, onPage, enabled = !busy)
+    Body(stringResource(R.string.miy_themes_customize_hint), Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp, bottom = 24.dp))
+}
+
+// One theme card: the live preview (the theme's doc drawn with the dock the TV shows), the name
+// and description, and Apply (or "On the TV") when it is the theme the TV has.
+@Composable
+private fun ThemeCard(t: ThemeOption, home: HomeScreenState, applied: Boolean, enabled: Boolean, onApply: () -> Unit) {
+    val preview = remember(t.id, home.dock, home.columns) { themePreview(t, home) }
+    ListGroup {
+        ListRow(
+            t.name,
+            subtitle = t.description,
+            leading = preview?.let { p ->
+                {
+                    Box(Modifier.size(160.dp, 90.dp).clearAndSetSemantics {}) {
+                        TvPreview(p.toTvLook(lookPicture(p.picturePath, sample = 16)), "", Modifier.fillMaxWidth())
+                    }
+                }
+            },
+            trailing = when {
+                applied -> { { Text(stringResource(R.string.miy_themes_applied), style = CytTheme.type.bodyMedium, color = CytTheme.colors.textTertiary) } }
+                else -> ({ TertiaryButton(stringResource(R.string.miy_themes_apply), onApply, enabled = enabled) })
+            },
+        )
+    }
+}
+
+// The theme's doc drawn the way the TV would show it: encoded, decoded and previewed from the
+// same bytes a push sends, with the dock the TV shows now. Null when the doc cannot be read
+// (the card then shows without a preview, never a fake one).
+private fun themePreview(t: ThemeOption, home: HomeScreenState): LookPreview? =
+    runCatching {
+        val theme = BundledThemeSource().bundled().firstOrNull { it.id == t.id } ?: return@runCatching null
+        val doc = DockLayers.applyTo(theme.doc, home.dock.map { it.pkg }, home.columns)
+        LookPreview.of(
+            ConfigEncoder.Codec.encode(doc), theme.wallpaper,
+            home.dock, home.waitingApps, java.time.LocalDate.now(), 20 * 60 + 30, true)
+    }.getOrNull()
+}
+
+// The customisation controls of the Themes page: the launcher's real keys, each applied with the
+// theme's own guarded write (SetTheme), except the clock, which is the Widgets page's control and
+// opens there. Dock band size and a plain accent colour are NOT offered: the launcher has no key
+// for a plain accent (only the festival skin's accent_color, which also swaps the pill icons),
+// and dock_opacity rides the theme docs, not a choice; both stay for a later session.
+@Composable
+private fun ColumnScope.ThemeCustomisation(home: HomeScreenState, onHome: (HomeScreenIntent) -> Unit, onPage: (HubPage) -> Unit, enabled: Boolean) {
+    SectionLabel(stringResource(R.string.miy_themes_customize), Modifier.padding(top = 20.dp))
+    val theme = home.themes.firstOrNull { it.id == home.themeId } ?: return
+    // Wallpaper on or off: a theme with its own picture can show none; one without a picture has nothing to turn on.
+    ListGroup(Modifier.padding(top = 8.dp)) {
+        SwitchRow(stringResource(R.string.miy_themes_customize_wallpaper), home.sentPicture != null && home.sentPicture != LookEditorState.NONE,
+            { onHome(HomeScreenIntent.SetTheme(theme.id, picture = if (it) null else LookPicture.NONE_ID)) },
+            subtitle = if (theme.wallpaperPath != null) null else stringResource(R.string.miy_row_wallpaper_none),
+            enabled = enabled && theme.wallpaperPath != null)
+        ListDivider()
+        ListRow(stringResource(R.string.miy_themes_customize_clock), subtitle = stringResource(R.string.miy_row_widgets_clock),
+            onClick = if (enabled) ({ onPage(HubPage.WIDGETS) }) else null)
+    }
+    // Apps in a row: 4 to 6, applied with the theme (SetTheme's columns, the same override the
+    // Look sheet's Apps-in-a-row writes).
+    SectionLabel(stringResource(R.string.miy_themes_customize_columns), Modifier.padding(top = 16.dp))
+    SegmentedChoice(
+        listOf(4, 5, 6).map { n -> SegmentOption(n.toString(), n.toString(), n.toString()) },
+        home.columns.takeIf { it in 4..6 }?.toString(),
+        { o -> onHome(HomeScreenIntent.SetTheme(theme.id, columns = o.key.toInt())) },
+        groupLabel = stringResource(R.string.miy_themes_customize_columns),
+    )
+    // Reset to default: Mono Lime, no picture, the look's own four columns. A guarded write like Apply.
+    Body(stringResource(R.string.miy_themes_reset_label), Modifier.padding(top = 16.dp, start = 4.dp, end = 4.dp))
+    SecondaryButton(stringResource(R.string.miy_themes_reset),
+        { onHome(HomeScreenIntent.SetTheme(DEFAULT_THEME_ID, picture = LookPicture.NONE_ID, columns = null)) },
+        Modifier.padding(top = 8.dp, start = 4.dp), enabled = enabled)
+}
+
+// The fork's default theme id, the one Reset sends (0.4.0's default look).
+private const val DEFAULT_THEME_ID = "mono-lime"
+
     val pic = home.sentPicture
     return when {
         home.sentStyle == null -> stringResource(R.string.miy_row_wallpaper_none).takeIf { pic == LookEditorState.NONE } ?: ""

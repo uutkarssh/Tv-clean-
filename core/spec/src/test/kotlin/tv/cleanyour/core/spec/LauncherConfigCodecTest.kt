@@ -430,9 +430,9 @@ class LauncherConfigCodecTest {
     @Test fun bundledThemes() {
         val themes = BundledThemeSource().bundled()
         // dussehra (v2.4.0) is not bundled: its festival ends on 2026-10-21. The app's own looks follow.
-        assertEquals(listOf("default", "aurora", "six-columns", "mono-lime", "pure-black", "paper", "diwali-lights", "cricket-night", "monsoon", "cinema", "console", "horizon", "quiet", "diwali", "library", "arcade", "mist"), themes.map { it.id })
+        assertEquals(listOf("default", "aurora", "six-columns", "mono-lime", "pure-black", "paper", "diwali-lights", "cricket-night", "monsoon", "cinema", "console", "horizon", "quiet", "diwali", "library", "arcade", "mist", "ocean", "sunset", "forest", "neon-night", "retro", "minimal-grey", "midnight-blue", "sand"), themes.map { it.id })
         assertEquals(false, themes[0].doc.reducedMotion, "the bundled default is v2.4.0's")
-        assertEquals(listOf("Default", "Aurora", "Six columns", "Mono Lime", "Pure Black", "Paper", "Diwali lights", "Cricket Night", "Monsoon", "Cinema", "Console", "Horizon", "Quiet black", "Diwali", "Library", "Arcade", "Mist"), themes.map { it.name })
+        assertEquals(listOf("Default", "Aurora", "Six columns", "Mono Lime", "Pure Black", "Paper", "Diwali lights", "Cricket Night", "Monsoon", "Cinema", "Console", "Horizon", "Quiet black", "Diwali", "Library", "Arcade", "Mist", "Ocean", "Sunset", "Forest", "Neon Night", "Retro", "Minimal Grey", "Midnight Blue", "Sand"), themes.map { it.name })
         val aurora = themes[1]
         val wp = aurora.wallpaper!!
         val bytes = BundledThemeSource.bytes(wp)!!
@@ -451,7 +451,7 @@ class LauncherConfigCodecTest {
     // picture is a JPEG under the transport's 300 KB cap that the launcher shows (wallpaper true).
     @Test fun ownLooksSetEveryLayoutAndMotionKey() {
         val own = BundledThemeSource().bundled().drop(3)
-        assertEquals(listOf("mono-lime", "pure-black", "paper", "diwali-lights", "cricket-night", "monsoon", "cinema", "console", "horizon", "quiet", "diwali", "library", "arcade", "mist"), own.map { it.id })
+        assertEquals(listOf("mono-lime", "pure-black", "paper", "diwali-lights", "cricket-night", "monsoon", "cinema", "console", "horizon", "quiet", "diwali", "library", "arcade", "mist", "ocean", "sunset", "forest", "neon-night", "retro", "minimal-grey", "midnight-blue", "sand"), own.map { it.id })
         for (t in own) {
             val d = t.doc
             val keys = listOf(d.backgroundColor, d.wallpaper, d.wallpaperDim, d.wallpaperRotationMinutes, d.skyIntensity, d.cinematicHome,

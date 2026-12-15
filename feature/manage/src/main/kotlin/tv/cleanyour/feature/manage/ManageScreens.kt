@@ -52,6 +52,7 @@ import tv.cleanyour.core.flows.SwitchedOffState
 import tv.cleanyour.core.flows.TvSettingsIntent
 import tv.cleanyour.core.flows.TvSettingsState
 import tv.cleanyour.core.flows.UpdateCheck
+import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.planner.PlanKind
@@ -135,6 +136,10 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                 level = stringResource(if (tv.level == Level.CUSTOM) R.string.manage_level_custom else R.string.manage_level_simple),
                 onClick = { onIntent(ManageIntent.RefreshThumbnail) },
             )
+            // This fork (0.6.0): the debugging card. Finish switches debugging off when the job is
+            // done; this card is the visible half of that promise — what the record says, the one
+            // tap that runs the same switch-off at any time, and the checked result on screen.
+            DebugCard(tv.debugging, state.debugOffWorking, state.debugOffResult, { onIntent(ManageIntent.DebugOffNow) }, Modifier.padding(top = 16.dp))
             // Navigation into the wizard, whose own "Make it clean" is the guarded action (R5-W8 O1).
             // 0.4.7 (PM 11): "Run Setup again" stays visible for every TV, the one name for the way back in.
             // 0.4.7 (StockHomeBack): the TV turned its own home screen back on, so Run Setup again is the way back.
@@ -215,11 +220,48 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
     }
 }
 
+// This fork (0.6.0): the debugging card. The record's state is the card's line while the person
+// has not asked here; the button runs SessionEnd.switchOff (the same DebugOff plan Finish runs,
+// the 5555 probe, the read-back) and the card then shows the checked answer: "off" only when the
+// port did not answer, "on" with the way to do it by hand when it still does.
+@Composable
+private fun DebugCard(debugging: DebugState, working: Boolean, result: DebugState?, onDebugOff: () -> Unit, modifier: Modifier = Modifier) {
+    if (working) {
+        Banner(stringResource(R.string.manage_debug_button_working), BannerTone.NEUTRAL, modifier)
+        return
+    }
+    val shown = result ?: debugging
+    when (shown) {
+        DebugState.ON -> Banner(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(stringResource(R.string.manage_debug_title)) }
+                append("\n"); append(stringResource(if (result != null) R.string.manage_debug_result_on else R.string.manage_debug_on))
+            },
+            BannerTone.WARNING, modifier,
+            actionLabel = stringResource(R.string.manage_debug_button), onAction = onDebugOff, guardAction = true,
+        )
+        DebugState.OFF -> Banner(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(stringResource(R.string.manage_debug_title)) }
+                append("\n"); append(stringResource(if (result != null) R.string.manage_debug_result_off else R.string.manage_debug_off))
+            },
+            BannerTone.SUCCESS, modifier,
+        )
+        DebugState.UNKNOWN -> Banner(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(stringResource(R.string.manage_debug_title)) }
+                append("\n"); append(stringResource(if (result != null) R.string.manage_debug_result_unknown else R.string.manage_debug_unknown))
+            },
+            BannerTone.NEUTRAL, modifier,
+            actionLabel = stringResource(R.string.manage_debug_button), onAction = onDebugOff, guardAction = true,
+        )
+    }
+}
+
 // 0.4.8: the restart count's banner on Manage. Neither action writes to the TV: one opens the preview, the other the
 // prefilled problem form.
 @Composable
-private fun RestartsBanner(r: tv.cleanyour.core.flows.RestartTally, onIntent: (ManageIntent) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
+private fun RestartsBanner(r: tv.cleanyour.core.flows.RestartTally, onIntent: (ManageIntent) -> Unit) {    val locale = LocalConfiguration.current.locales[0]
     when {
         r.lastFailed && r.failed > 0 -> {
             val title = stringResource(R.string.manage_restart_failed)

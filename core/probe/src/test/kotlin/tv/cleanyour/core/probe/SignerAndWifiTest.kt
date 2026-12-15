@@ -20,12 +20,16 @@ class SignerAndWifiTest {
     private fun p(s: String) = PackageName(s)
     private val prober = AdbProber(ProbeFixtures.clock())
     private val bundled = File(Fixtures.repoRoot, "android/platform/src/main/assets/bundled")
-    // SHA-256 of the launcher key K1's certificate, as PinnedLauncher.SIGNER_SHA256 holds it.
-    private val k1 = Sha256("576418154bec6505bfc709ccaa6ae85b6e09d98eb89f4a25147ca1b4b0505132")
+    // SHA-256 of this fork's launcher key K1's certificate, as PinnedLauncher.SIGNER_SHA256 holds it
+    // (the fork signs its own launcher build; PinnedCurtain keeps upstream's curtain and its key).
+    private val k1 = Sha256("4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e")
+    // Upstream's own launcher key: the bundled curtain is upstream's build, as PinnedCurtain.SIGNER_SHA256 holds it.
+    private val kCurtain = Sha256("576418154bec6505bfc709ccaa6ae85b6e09d98eb89f4a25147ca1b4b0505132")
 
     @Test fun signerOfTheBundledApks() {
+        // The fork's launcher key for the launcher, upstream's for their curtain build.
         assertEquals(k1, ApkSigners.signerSha256(File(bundled, "cleanyourtv-launcher.apk").readBytes()))
-        assertEquals(k1, ApkSigners.signerSha256(File(bundled, "cleanyourtv-curtain.apk").readBytes()))
+        assertEquals(kCurtain, ApkSigners.signerSha256(File(bundled, "cleanyourtv-curtain.apk").readBytes()))
     }
 
     // RF-LAUNCHER-240 F2: Android 8 ignores a v3 block, and the APK Signing Block is not covered by

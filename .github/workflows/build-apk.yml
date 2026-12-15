@@ -30,12 +30,14 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.CYT_RELEASE_KEYSTORE_B64 }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$HOME/tv-clean-release.keystore"
-          test -s "$HOME/tv-clean-release.keystore"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tv-clean-release.keystore"
+          test -s "$RUNNER_TEMP/tv-clean-release.keystore"
 
       - name: Build the launcher and update its pin
         env:
-          TVCLEAN_KEYSTORE_FILE: ${{ format('{0}/tv-clean-release.keystore', env.HOME) }}
+          # runner.temp is a real context here; env.HOME is NOT set in a step's env: block
+          # (it is empty there), which made the launcher fall back to debug signing.
+          TVCLEAN_KEYSTORE_FILE: ${{ runner.temp }}/tv-clean-release.keystore
           TVCLEAN_KEYSTORE_PASSWORD: ${{ secrets.CYT_RELEASE_KEYSTORE_PASSWORD }}
           TVCLEAN_KEY_ALIAS: ${{ secrets.CYT_RELEASE_KEY_ALIAS }}
           TVCLEAN_KEY_PASSWORD: ${{ secrets.CYT_RELEASE_KEY_PASSWORD }}

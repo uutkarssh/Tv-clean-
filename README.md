@@ -1,3 +1,27 @@
+# Tv-clean — a personal fork of the CleanYourTV phone app
+
+> **This is a fork for one TV**: a Xiaomi/Redmi MiTV-AXFR0 (Android TV 11, 1 GB RAM), whose look
+> never reached the TV from the phone app. It fixes that bug (the theme write path on locked-down
+> Android 11 firmware), redesigns the TV home screen and the app in a minimal, developer-tool
+> style, and adds six original themes. It installs **beside** the original app
+> (`com.uutkarssh.tvclean`) and its home screen installs **beside** the original launcher
+> (`com.uutkarssh.tvhome`), so nothing you have now is replaced or lost.
+>
+> All credit for the two projects this is built on:
+> - **[cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app)** by
+>   [udhaykumarbala](https://github.com/udhaykumarbala) and its contributors — the phone app
+>   (this fork is based on its `rel050` line, 0.5.0-beta1).
+> - **[cleanyourtv](https://github.com/Gathin23/cleanyourtv)** by
+>   [Gathin23](https://github.com/Gathin23) and its contributors — the TV launcher and the
+>   disable/clean tools (vendored here at `third_party/cleanyourtv`, launcher 3.3 at `d7b0d4a5`,
+>   with this fork's changes on top).
+>
+> Both are MIT-licensed; their licences and notices are kept (`LICENSE`, `THIRD-PARTY-NOTICES`,
+> `third_party/cleanyourtv/LICENSE`). See [DECISIONS.md](DECISIONS.md) for every change made here,
+> and the upstream READMEs for the projects themselves — the rest of this page is theirs.
+
+---
+
 <p align="center">
   <img src="docs/images/banner-3-steps.png" width="800" alt="Community app for Clean Your TV. Clean your TV from your phone. No laptop. No coding agent. Open the app on your Android phone, tap Start, and the ads and bloat are gone in about five minutes. Three steps: connect, analyse, clean.">
 </p>

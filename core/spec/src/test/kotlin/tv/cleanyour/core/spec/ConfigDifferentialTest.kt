@@ -127,7 +127,8 @@ class ConfigDifferentialTest {
     // 0.4.0 Apps in a row: every bundled look at 4 to 8 apps in a row, with fill_dock false and a
     // 6-app dock, as Look.docOf makes the doc (the override before the dock is cut, then fill_dock),
     // agrees with Config.java on all three launchers (2.0 for the keys it reads) and decodes with no
-    // warning. 85 docs (55 of the app's own looks before this fork added six themes); columns 8 is in Config.load's range (1 to 8), as on launcher 2.7.
+    // warning. 125 docs (25 bundled looks since this fork's 0.6.0 themes: 3 upstream + 22 of the
+    // app's own); columns 8 is in Config.load's range (1 to 8), as on launcher 2.7.
     @Test fun everyLookAtEveryOfferedAppsInARowAgrees() {
         val six = List(6) { PackageName("com.example.app$it") }
         val docs = BundledThemeSource().bundled().flatMap { look ->
@@ -135,7 +136,7 @@ class ConfigDifferentialTest {
                 "${look.id} at $c" to DockLayers.applyTo(look.doc, six, c).copy(fillDock = false, moduleCards = false)
             }
         }
-        assertEquals(85, docs.size)
+        assertEquals(125, docs.size)
         for ((label, doc) in docs) {
             val bytes = LauncherConfigCodec.encode(doc)
             val ok = assertIs<DecodeResult.Ok>(LauncherConfigCodec.decode(bytes), label)
@@ -151,7 +152,7 @@ class ConfigDifferentialTest {
                 assertEquals(DockLayers.columnsOf(doc), u.columns, "$label: the launcher's columns")
                 if (up.pinned) assertEquals(false, u.v24.fillDock, "$label: fill_dock")
             }
-            assertEquals(85, t.applied)
+            assertEquals(125, t.applied)
         }
     }
 

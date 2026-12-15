@@ -14,17 +14,27 @@ cd "$(dirname "$0")/.."
 cp third_party/cleanyourtv/launcher/app/build/outputs/apk/release/app-release.apk \
    android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk
 
-# The curtain: built from this repo's :tv:curtain, signed v2+v3 with the same key as the launcher.
+# Both TV apps are signed the way upstream signed them: apksigner, v2 and v3 only (no v1) —
+# the certificate then appears once per scheme in the APK Signing Block, which the trust
+# tests read (SignerAndWifiTest.onlyACertificateTheTvVerifiedCounts).
 test -n "${TVCLEAN_KEYSTORE_FILE:-}" && test -s "$TVCLEAN_KEYSTORE_FILE" \
-  || { echo "TVCLEAN_KEYSTORE_FILE is missing or empty: the curtain cannot be signed" >&2; exit 1; }
+  || { echo "TVCLEAN_KEYSTORE_FILE is missing or empty: the TV apps cannot be signed" >&2; exit 1; }
+BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort | tail -1)
+sign() {  # sign() <in.apk> <out.apk>
+  "$BT/apksigner" sign --ks "$TVCLEAN_KEYSTORE_FILE" \
+    --ks-key-alias "${TVCLEAN_KEY_ALIAS:-tvclean}" \
+    --ks-pass "pass:$TVCLEAN_KEYSTORE_PASSWORD" --key-pass "pass:${TVCLEAN_KEY_PASSWORD:-$TVCLEAN_KEYSTORE_PASSWORD}" \
+    --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+    --out "$2" "$1"
+}
+sign android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk /tmp/tv-clean-launcher-signed.apk
+mv /tmp/tv-clean-launcher-signed.apk android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk
+"$BT/apksigner" verify --print-certs android/platform/src/main/assets/bundled/cleanyourtv-launcher.apk
+
+# The curtain: built from this repo's :tv:curtain, signed with the same key as the launcher.
 ./gradlew --no-daemon :tv:curtain:assembleRelease
 UNSIGNED=$(ls tv/curtain/build/outputs/apk/release/*unsigned*.apk | head -1)
-BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort | tail -1)
-"$BT/apksigner" sign --ks "$TVCLEAN_KEYSTORE_FILE" \
-  --ks-key-alias "${TVCLEAN_KEY_ALIAS:-tvclean}" \
-  --ks-pass "pass:$TVCLEAN_KEYSTORE_PASSWORD" --key-pass "pass:${TVCLEAN_KEY_PASSWORD:-$TVCLEAN_KEYSTORE_PASSWORD}" \
-  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-  --out android/platform/src/main/assets/bundled/cleanyourtv-curtain.apk "$UNSIGNED"
+sign "$UNSIGNED" android/platform/src/main/assets/bundled/cleanyourtv-curtain.apk
 "$BT/apksigner" verify --print-certs android/platform/src/main/assets/bundled/cleanyourtv-curtain.apk
 
 python3 scripts/regen_pin.py

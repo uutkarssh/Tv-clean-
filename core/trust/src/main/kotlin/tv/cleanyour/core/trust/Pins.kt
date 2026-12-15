@@ -32,8 +32,8 @@ object PinnedLauncher {
     const val PACKAGE = "com.uutkarssh.tvhome"
     const val VERSION_CODE = 13L
     const val VERSION_NAME = "3.3.1"
-    const val SIZE = 931961L
-    const val SHA256 = "72ba7883e0c0498f706ab429d9ec52ff2f2354d5d976e861c7f3c012826ef8ff"
+    const val SIZE = 934489L
+    const val SHA256 = "b92232ce81ed25cc8cc43bd4afb18819de126094f39c1e665b5cf22f0e803384"
     // SHA-256 of the signing certificate (DER): this fork's release key ("CN=Tv-clean release, O=uutkarssh"), v2 and v3.
     const val SIGNER_SHA256 = "4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e"
 }
@@ -49,10 +49,10 @@ object PinnedCurtain {
     const val RECEIVER = ".CueReceiver"
     const val VERSION_CODE = 1L
     const val VERSION_NAME = "0.1"
-    const val SIZE = 65955L
-    const val SHA256 = "eb21e112c97121a3ed7f4db1c7fbf2169bc172a14bb3f8ca781079de4651662e"
+    const val SIZE = 61859L
+    const val SHA256 = "df2f7e775b673cae4c97df39378a7dccc7c2e0629d61463f6be4241e11f1de7d"
     // Upstream's launcher key: the bundled curtain is upstream's own build (this fork does not rebuild it).
-    const val SIGNER_SHA256 = "576418154bec6505bfc709ccaa6ae85b6e09d98eb89f4a25147ca1b4b0505132"
+    const val SIGNER_SHA256 = "4350d638aedb757c1cd0907c5b2e6726f5c1ebf205fd60189bbe08f42f9ca31e"
 }
 
 // LauncherPin over the BlobStore's bundled asset. bundled() refuses an asset whose bytes are not the

@@ -1234,8 +1234,10 @@ class ManageMachinesTest {
     // sheet writes), and SetTheme without columns keeps the look's own.
     @Test fun setThemeCanCarryTheColumnsOverride() = runTest(timeout = 30.seconds) {
         val h = Harness()
-        val tv = h.knownTv()
+        val tv = h.knownTv().copy(launcher = LauncherState(1, Samples.zeroHash, Samples.zeroHash, Samples.zeroHash))
+        h.tvs.upsert(tv)
         val apps = (1..6).map { PackageName("com.example.app$it") }
+        fun state(on: Boolean) = PackageState(if (on) EnabledState.ENABLED else EnabledState.DISABLED_USER, false, 0, null, false, false, null, false)
         h.snapshots.save(Samples.snapshot(packages = Samples.miTvPackages() + apps.associateWith { state(true) }, takenAtMs = Samples.NOW_MS + 1))
         val sixColumns = Theme("six-columns", "Six columns", "Six smaller tiles", LauncherConfigDoc(columns = 6), null)
         val deps = h.manageDeps(encoder = ConfigEncoder.Codec, themes = FakeThemeSource(listOf(sixColumns)))

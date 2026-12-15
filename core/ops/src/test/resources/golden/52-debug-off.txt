@@ -1,6 +1,4 @@
 # Debugging off: the last op of a session
-# This fork (0.6.0): persist.adb.tcp.port goes to 0 too — on Xiaomi Android 11 (MiTV-AXFR0)
-# adbd keeps listening on 5555 after adb_enabled goes 0 while that property survives.
 op: DebugOff
 privilege: SESSION_END
 timeout_ms: 30000
